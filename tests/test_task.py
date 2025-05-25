@@ -254,4 +254,202 @@ class TestTaskClientMethods:
             )
         
         assert "Resource not found" in str(exc_info.value)
-        assert exc_info.value.status_code == 404 
+        assert exc_info.value.status_code == 404
+
+    @responses.activate
+    def test_get_pending_tasks_success(self) -> None:
+        """Test getting pending tasks."""
+        # Mock task lists
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist",
+            json={
+                "data": [
+                    {"id": 1, "name": "Pre-Closing Tasks"},
+                    {"id": 2, "name": "Closing Tasks"}
+                ],
+                "meta": {"total": 2}
+            },
+            status=200
+        )
+        
+        # Mock tasks for first task list
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist/1/task",
+            json={
+                "data": [
+                    {"id": 1, "name": "Task 1", "status": "PENDING"},
+                    {"id": 2, "name": "Task 2", "status": "COMPLETE"}
+                ],
+                "meta": {"total": 2}
+            },
+            status=200
+        )
+        
+        # Mock tasks for second task list
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist/2/task",
+            json={
+                "data": [
+                    {"id": 3, "name": "Task 3", "status": "IN_PROGRESS"},
+                    {"id": 4, "name": "Task 4", "status": "DONE"}
+                ],
+                "meta": {"total": 2}
+            },
+            status=200
+        )
+
+        result = self.client.get_pending_tasks(profile_id=123, loop_id=456)
+        
+        assert "Pre-Closing Tasks" in result
+        assert "Closing Tasks" in result
+        assert len(result["Pre-Closing Tasks"]) == 1  # Only pending task
+        assert len(result["Closing Tasks"]) == 1  # Only in-progress task
+        assert result["Pre-Closing Tasks"][0]["status"] == "PENDING"
+        assert result["Closing Tasks"][0]["status"] == "IN_PROGRESS"
+
+    @responses.activate
+    def test_get_completed_tasks_success(self) -> None:
+        """Test getting completed tasks."""
+        # Mock task lists
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist",
+            json={
+                "data": [
+                    {"id": 1, "name": "Pre-Closing Tasks"},
+                    {"id": 2, "name": "Closing Tasks"}
+                ],
+                "meta": {"total": 2}
+            },
+            status=200
+        )
+        
+        # Mock tasks for first task list
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist/1/task",
+            json={
+                "data": [
+                    {"id": 1, "name": "Task 1", "status": "PENDING"},
+                    {"id": 2, "name": "Task 2", "status": "COMPLETE"}
+                ],
+                "meta": {"total": 2}
+            },
+            status=200
+        )
+        
+        # Mock tasks for second task list
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist/2/task",
+            json={
+                "data": [
+                    {"id": 3, "name": "Task 3", "status": "IN_PROGRESS"},
+                    {"id": 4, "name": "Task 4", "status": "COMPLETED"}
+                ],
+                "meta": {"total": 2}
+            },
+            status=200
+        )
+
+        result = self.client.get_completed_tasks(profile_id=123, loop_id=456)
+        
+        assert "Pre-Closing Tasks" in result
+        assert "Closing Tasks" in result
+        assert len(result["Pre-Closing Tasks"]) == 1  # Only completed task
+        assert len(result["Closing Tasks"]) == 1  # Only completed task
+        assert result["Pre-Closing Tasks"][0]["status"] == "COMPLETE"
+        assert result["Closing Tasks"][0]["status"] == "COMPLETED"
+
+    @responses.activate
+    def test_get_pending_tasks_empty(self) -> None:
+        """Test getting pending tasks when all are complete."""
+        # Mock task lists
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist",
+            json={
+                "data": [
+                    {"id": 1, "name": "All Complete Tasks"}
+                ],
+                "meta": {"total": 1}
+            },
+            status=200
+        )
+        
+        # Mock tasks - all complete
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist/1/task",
+            json={
+                "data": [
+                    {"id": 1, "name": "Task 1", "status": "COMPLETE"},
+                    {"id": 2, "name": "Task 2", "status": "DONE"}
+                ],
+                "meta": {"total": 2}
+            },
+            status=200
+        )
+
+        result = self.client.get_pending_tasks(profile_id=123, loop_id=456)
+        
+        assert result == {}  # No pending tasks
+
+    @responses.activate
+    def test_get_completed_tasks_empty(self) -> None:
+        """Test getting completed tasks when none are complete."""
+        # Mock task lists
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist",
+            json={
+                "data": [
+                    {"id": 1, "name": "All Pending Tasks"}
+                ],
+                "meta": {"total": 1}
+            },
+            status=200
+        )
+        
+        # Mock tasks - all pending
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist/1/task",
+            json={
+                "data": [
+                    {"id": 1, "name": "Task 1", "status": "PENDING"},
+                    {"id": 2, "name": "Task 2", "status": "IN_PROGRESS"}
+                ],
+                "meta": {"total": 2}
+            },
+            status=200
+        )
+
+        result = self.client.get_completed_tasks(profile_id=123, loop_id=456)
+        
+        assert result == {}  # No completed tasks
+
+    @responses.activate
+    def test_get_task_summary_with_zero_tasks(self) -> None:
+        """Test task summary with zero tasks."""
+        # Mock empty task lists
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist",
+            json={
+                "data": [],
+                "meta": {"total": 0}
+            },
+            status=200
+        )
+
+        result = self.client.get_task_summary(profile_id=123, loop_id=456)
+        
+        assert result["total_tasks"] == 0
+        assert result["completed_tasks"] == 0
+        assert result["pending_tasks"] == 0
+        assert result["completion_percentage"] == 0
+        assert result["task_lists"] == {} 

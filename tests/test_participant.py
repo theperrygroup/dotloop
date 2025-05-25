@@ -289,4 +289,116 @@ class TestParticipantClientMethods:
             )
         
         assert "Resource not found" in str(exc_info.value)
-        assert exc_info.value.status_code == 404 
+        assert exc_info.value.status_code == 404
+
+    @responses.activate
+    def test_add_participant_with_all_fields(self) -> None:
+        """Test adding participant with all optional fields."""
+        responses.add(
+            responses.POST,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/participant",
+            json={
+                "data": {
+                    "id": 999,
+                    "fullName": "John Complete",
+                    "email": "john.complete@example.com",
+                    "role": "BUYER",
+                    "phone": "+1 (555) 123-4567",
+                    "company": "ABC Corp",
+                    "address": "123 Main St",
+                    "city": "Anytown",
+                    "state": "CA",
+                    "zipCode": "12345",
+                    "country": "USA"
+                }
+            },
+            status=201
+        )
+
+        result = self.client.add_participant(
+            profile_id=123,
+            loop_id=456,
+            full_name="John Complete",
+            email="john.complete@example.com",
+            role=ParticipantRole.BUYER,
+            phone="+1 (555) 123-4567",
+            company="ABC Corp",
+            address="123 Main St",
+            city="Anytown",
+            state="CA",
+            zip_code="12345",
+            country="USA"
+        )
+        
+        assert result["data"]["fullName"] == "John Complete"
+        assert result["data"]["company"] == "ABC Corp"
+        assert result["data"]["address"] == "123 Main St"
+
+    @responses.activate
+    def test_update_participant_with_all_fields(self) -> None:
+        """Test updating participant with all optional fields."""
+        responses.add(
+            responses.PATCH,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/participant/789",
+            json={
+                "data": {
+                    "id": 789,
+                    "fullName": "John Updated",
+                    "email": "john.updated@example.com",
+                    "role": "SELLER",
+                    "phone": "+1 (555) 987-6543",
+                    "company": "XYZ Corp",
+                    "address": "456 Oak Ave",
+                    "city": "Newtown",
+                    "state": "NY",
+                    "zipCode": "54321",
+                    "country": "USA"
+                }
+            },
+            status=200
+        )
+
+        result = self.client.update_participant(
+            profile_id=123,
+            loop_id=456,
+            participant_id=789,
+            full_name="John Updated",
+            email="john.updated@example.com",
+            role=ParticipantRole.SELLER,
+            phone="+1 (555) 987-6543",
+            company="XYZ Corp",
+            address="456 Oak Ave",
+            city="Newtown",
+            state="NY",
+            zip_code="54321",
+            country="USA"
+        )
+        
+        assert result["data"]["fullName"] == "John Updated"
+        assert result["data"]["role"] == "SELLER"
+        assert result["data"]["company"] == "XYZ Corp"
+
+    @responses.activate
+    def test_update_participant_with_string_role(self) -> None:
+        """Test updating participant with string role instead of enum."""
+        responses.add(
+            responses.PATCH,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/participant/789",
+            json={
+                "data": {
+                    "id": 789,
+                    "fullName": "John Updated",
+                    "role": "CUSTOM_ROLE"
+                }
+            },
+            status=200
+        )
+
+        result = self.client.update_participant(
+            profile_id=123,
+            loop_id=456,
+            participant_id=789,
+            role="CUSTOM_ROLE"
+        )
+        
+        assert result["data"]["role"] == "CUSTOM_ROLE" 

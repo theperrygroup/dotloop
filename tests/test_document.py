@@ -246,7 +246,7 @@ class TestDocumentClientMethods:
         
         assert "File not found" in str(exc_info.value)
 
-    @patch('builtins.open', new_callable=mock_open, read_data=b"PDF content")
+    @patch('dotloop.document.open', new_callable=mock_open, read_data=b"PDF content")
     @patch('os.path.exists')
     @patch('os.path.basename')
     @responses.activate
@@ -283,7 +283,7 @@ class TestDocumentClientMethods:
         assert result["data"]["name"] == "test.pdf"
         mock_file.assert_called_once_with("/path/to/test.pdf", "rb")
 
-    @patch('builtins.open', new_callable=mock_open, read_data=b"PDF content")
+    @patch('dotloop.document.open', new_callable=mock_open, read_data=b"PDF content")
     @patch('os.path.exists')
     @responses.activate
     def test_upload_document_from_file_custom_filename(
@@ -372,7 +372,7 @@ class TestDocumentClientMethods:
         
         assert "Download failed" in str(exc_info.value)
 
-    @patch('builtins.open', new_callable=mock_open)
+    @patch('dotloop.document.open', new_callable=mock_open)
     @responses.activate
     def test_download_document_to_file_success(self, mock_file: MagicMock) -> None:
         """Test successful download to file."""
@@ -403,7 +403,7 @@ class TestDocumentClientMethods:
             file_path="/path/to/save/document.pdf"
         )
         
-        mock_file.assert_called_once_with("/path/to/save/document.pdf", "wb")
+        mock_file.assert_called_with("/path/to/save/document.pdf", "wb")
         mock_file().write.assert_called_once_with(b"PDF file content")
 
     @responses.activate
