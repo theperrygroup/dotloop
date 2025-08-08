@@ -1,7 +1,7 @@
 """Base client for the Dotloop API wrapper."""
 
 import os
-from typing import Any, Dict, Optional, Union
+from typing import Any, Dict, Optional
 from urllib.parse import urljoin
 
 import requests

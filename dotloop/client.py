@@ -4,7 +4,6 @@ from typing import Optional
 
 from .account import AccountClient
 from .activity import ActivityClient
-from .auth import AuthClient
 from .contact import ContactClient
 from .document import DocumentClient
 from .folder import FolderClient

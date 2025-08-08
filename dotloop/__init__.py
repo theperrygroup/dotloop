@@ -3,7 +3,10 @@
 __version__ = "1.1.1"
 __author__ = "The Perry Group"
 __email__ = "dev@theperry.group"
-__description__ = "Python wrapper for Dotloop API - Real estate transaction management and document handling"
+__description__ = (
+    "Python wrapper for Dotloop API - Real estate transaction management and "
+    "document handling"
+)
 
 from .account import AccountClient
 from .activity import ActivityClient

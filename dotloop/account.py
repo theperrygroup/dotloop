@@ -1,6 +1,6 @@
 """Account client for the Dotloop API wrapper."""
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
 from .base_client import BaseClient
 
@@ -21,7 +21,10 @@ class AccountClient(BaseClient):
             ```python
             account = client.account.get_account()
             print(f"Account ID: {account['data']['id']}")
-            print(f"Name: {account['data']['firstName']} {account['data']['lastName']}")
+            print(
+                f"Name: {account['data']['firstName']} "
+                f"{account['data']['lastName']}"
+            )
             ```
         """
         return self.get("/account")

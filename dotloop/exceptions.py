@@ -1,6 +1,5 @@
 """Custom exceptions for the Dotloop API wrapper."""
 
-
 from typing import Any, Dict, Optional
 
 
