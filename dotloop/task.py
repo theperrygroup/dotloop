@@ -32,10 +32,7 @@ class TaskClient(BaseClient):
         return self.get(f"/profile/{profile_id}/loop/{loop_id}/tasklist")
 
     def get_task_list(
-        self, 
-        profile_id: int, 
-        loop_id: int, 
-        tasklist_id: int
+        self, profile_id: int, loop_id: int, tasklist_id: int
     ) -> Dict[str, Any]:
         """Retrieve an individual task list by ID.
 
@@ -54,8 +51,8 @@ class TaskClient(BaseClient):
         Example:
             ```python
             task_list = client.task.get_task_list(
-                profile_id=123, 
-                loop_id=456, 
+                profile_id=123,
+                loop_id=456,
                 tasklist_id=789
             )
             print(f"Task List: {task_list['data']['name']}")
@@ -64,10 +61,7 @@ class TaskClient(BaseClient):
         return self.get(f"/profile/{profile_id}/loop/{loop_id}/tasklist/{tasklist_id}")
 
     def list_tasks(
-        self, 
-        profile_id: int, 
-        loop_id: int, 
-        tasklist_id: int
+        self, profile_id: int, loop_id: int, tasklist_id: int
     ) -> Dict[str, Any]:
         """List all tasks in a task list.
 
@@ -86,22 +80,20 @@ class TaskClient(BaseClient):
         Example:
             ```python
             tasks = client.task.list_tasks(
-                profile_id=123, 
-                loop_id=456, 
+                profile_id=123,
+                loop_id=456,
                 tasklist_id=789
             )
             for task in tasks['data']:
                 print(f"Task: {task['name']} - {task['status']}")
             ```
         """
-        return self.get(f"/profile/{profile_id}/loop/{loop_id}/tasklist/{tasklist_id}/task")
+        return self.get(
+            f"/profile/{profile_id}/loop/{loop_id}/tasklist/{tasklist_id}/task"
+        )
 
     def get_task(
-        self, 
-        profile_id: int, 
-        loop_id: int, 
-        tasklist_id: int, 
-        task_id: int
+        self, profile_id: int, loop_id: int, tasklist_id: int, task_id: int
     ) -> Dict[str, Any]:
         """Retrieve an individual task by ID.
 
@@ -121,8 +113,8 @@ class TaskClient(BaseClient):
         Example:
             ```python
             task = client.task.get_task(
-                profile_id=123, 
-                loop_id=456, 
+                profile_id=123,
+                loop_id=456,
                 tasklist_id=789,
                 task_id=101
             )
@@ -131,7 +123,9 @@ class TaskClient(BaseClient):
             print(f"Due Date: {task['data']['dueDate']}")
             ```
         """
-        return self.get(f"/profile/{profile_id}/loop/{loop_id}/tasklist/{tasklist_id}/task/{task_id}")
+        return self.get(
+            f"/profile/{profile_id}/loop/{loop_id}/tasklist/{tasklist_id}/task/{task_id}"
+        )
 
     def get_all_tasks_in_loop(self, profile_id: int, loop_id: int) -> Dict[str, Any]:
         """Get all tasks across all task lists in a loop.
@@ -160,16 +154,16 @@ class TaskClient(BaseClient):
         """
         # Get all task lists
         task_lists = self.list_task_lists(profile_id, loop_id)
-        
+
         all_tasks = {}
-        for task_list in task_lists['data']:
-            tasklist_id = task_list['id']
-            tasklist_name = task_list['name']
-            
+        for task_list in task_lists["data"]:
+            tasklist_id = task_list["id"]
+            tasklist_name = task_list["name"]
+
             # Get tasks for this task list
             tasks = self.list_tasks(profile_id, loop_id, tasklist_id)
-            all_tasks[tasklist_name] = tasks['data']
-        
+            all_tasks[tasklist_name] = tasks["data"]
+
         return all_tasks
 
     def get_pending_tasks(self, profile_id: int, loop_id: int) -> Dict[str, Any]:
@@ -191,7 +185,7 @@ class TaskClient(BaseClient):
             pending_tasks = client.task.get_pending_tasks(profile_id=123, loop_id=456)
             total_pending = sum(len(tasks) for tasks in pending_tasks.values())
             print(f"Total pending tasks: {total_pending}")
-            
+
             for tasklist_name, tasks in pending_tasks.items():
                 if tasks:
                     print(f"Task List: {tasklist_name}")
@@ -200,17 +194,19 @@ class TaskClient(BaseClient):
             ```
         """
         all_tasks = self.get_all_tasks_in_loop(profile_id, loop_id)
-        
+
         pending_tasks = {}
         for tasklist_name, tasks in all_tasks.items():
             # Filter for incomplete tasks (assuming status is not "COMPLETE" or similar)
             pending = [
-                task for task in tasks 
-                if task.get('status', '').upper() not in ['COMPLETE', 'COMPLETED', 'DONE']
+                task
+                for task in tasks
+                if task.get("status", "").upper()
+                not in ["COMPLETE", "COMPLETED", "DONE"]
             ]
             if pending:
                 pending_tasks[tasklist_name] = pending
-        
+
         return pending_tasks
 
     def get_completed_tasks(self, profile_id: int, loop_id: int) -> Dict[str, Any]:
@@ -232,7 +228,7 @@ class TaskClient(BaseClient):
             completed_tasks = client.task.get_completed_tasks(profile_id=123, loop_id=456)
             total_completed = sum(len(tasks) for tasks in completed_tasks.values())
             print(f"Total completed tasks: {total_completed}")
-            
+
             for tasklist_name, tasks in completed_tasks.items():
                 if tasks:
                     print(f"Task List: {tasklist_name}")
@@ -241,17 +237,18 @@ class TaskClient(BaseClient):
             ```
         """
         all_tasks = self.get_all_tasks_in_loop(profile_id, loop_id)
-        
+
         completed_tasks = {}
         for tasklist_name, tasks in all_tasks.items():
             # Filter for completed tasks
             completed = [
-                task for task in tasks 
-                if task.get('status', '').upper() in ['COMPLETE', 'COMPLETED', 'DONE']
+                task
+                for task in tasks
+                if task.get("status", "").upper() in ["COMPLETE", "COMPLETED", "DONE"]
             ]
             if completed:
                 completed_tasks[tasklist_name] = completed
-        
+
         return completed_tasks
 
     def get_task_summary(self, profile_id: int, loop_id: int) -> Dict[str, Any]:
@@ -278,36 +275,46 @@ class TaskClient(BaseClient):
             ```
         """
         all_tasks = self.get_all_tasks_in_loop(profile_id, loop_id)
-        
+
         total_tasks = 0
         completed_tasks = 0
         pending_tasks = 0
-        
+
         task_lists_summary = {}
-        
+
         for tasklist_name, tasks in all_tasks.items():
             tasklist_total = len(tasks)
-            tasklist_completed = len([
-                task for task in tasks 
-                if task.get('status', '').upper() in ['COMPLETE', 'COMPLETED', 'DONE']
-            ])
+            tasklist_completed = len(
+                [
+                    task
+                    for task in tasks
+                    if task.get("status", "").upper()
+                    in ["COMPLETE", "COMPLETED", "DONE"]
+                ]
+            )
             tasklist_pending = tasklist_total - tasklist_completed
-            
+
             task_lists_summary[tasklist_name] = {
-                'total': tasklist_total,
-                'completed': tasklist_completed,
-                'pending': tasklist_pending,
-                'completion_percentage': (tasklist_completed / tasklist_total * 100) if tasklist_total > 0 else 0
+                "total": tasklist_total,
+                "completed": tasklist_completed,
+                "pending": tasklist_pending,
+                "completion_percentage": (
+                    (tasklist_completed / tasklist_total * 100)
+                    if tasklist_total > 0
+                    else 0
+                ),
             }
-            
+
             total_tasks += tasklist_total
             completed_tasks += tasklist_completed
             pending_tasks += tasklist_pending
-        
+
         return {
-            'total_tasks': total_tasks,
-            'completed_tasks': completed_tasks,
-            'pending_tasks': pending_tasks,
-            'completion_percentage': (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0,
-            'task_lists': task_lists_summary
-        } 
+            "total_tasks": total_tasks,
+            "completed_tasks": completed_tasks,
+            "pending_tasks": pending_tasks,
+            "completion_percentage": (
+                (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+            ),
+            "task_lists": task_lists_summary,
+        }

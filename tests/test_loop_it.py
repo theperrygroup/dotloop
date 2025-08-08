@@ -3,9 +3,9 @@
 import pytest
 import responses
 
-from dotloop.loop_it import LoopItClient
-from dotloop.enums import TransactionType, LoopStatus, ParticipantRole
+from dotloop.enums import LoopStatus, ParticipantRole, TransactionType
 from dotloop.exceptions import AuthenticationError, DotloopError, NotFoundError
+from dotloop.loop_it import LoopItClient
 
 
 class TestLoopItClientInit:
@@ -42,19 +42,19 @@ class TestLoopItClientMethods:
                     "status": "PRE_OFFER",
                     "transactionType": "PURCHASE_OFFER",
                     "loopUrl": "https://dotloop.com/loop/999",
-                    "created": "2024-01-15T10:00:00Z"
+                    "created": "2024-01-15T10:00:00Z",
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.create_loop(
             name="123 Main St Purchase",
             transaction_type=TransactionType.PURCHASE_OFFER,
             status=LoopStatus.PRE_OFFER,
-            profile_id=123
+            profile_id=123,
         )
-        
+
         assert result["data"]["name"] == "123 Main St Purchase"
         assert result["data"]["transactionType"] == "PURCHASE_OFFER"
         assert result["data"]["status"] == "PRE_OFFER"
@@ -70,10 +70,10 @@ class TestLoopItClientMethods:
                     "id": 999,
                     "name": "456 Oak Ave Listing",
                     "status": "PRE_LISTING",
-                    "transactionType": "LISTING_FOR_SALE"
+                    "transactionType": "LISTING_FOR_SALE",
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.create_loop(
@@ -85,9 +85,9 @@ class TestLoopItClientMethods:
             street_name="Oak Ave",
             city="San Francisco",
             state="CA",
-            zip_code="94102"
+            zip_code="94102",
         )
-        
+
         assert result["data"]["name"] == "456 Oak Ave Listing"
         assert result["data"]["transactionType"] == "LISTING_FOR_SALE"
 
@@ -102,23 +102,23 @@ class TestLoopItClientMethods:
                     "id": 999,
                     "name": "Transaction with Participants",
                     "status": "PRE_OFFER",
-                    "transactionType": "PURCHASE_OFFER"
+                    "transactionType": "PURCHASE_OFFER",
                 }
             },
-            status=201
+            status=201,
         )
 
         participants = [
             {
                 "fullName": "John Buyer",
                 "email": "john@example.com",
-                "role": ParticipantRole.BUYER.value
+                "role": ParticipantRole.BUYER.value,
             },
             {
                 "fullName": "Jane Agent",
                 "email": "jane@realty.com",
-                "role": ParticipantRole.BUYING_AGENT.value
-            }
+                "role": ParticipantRole.BUYING_AGENT.value,
+            },
         ]
 
         result = self.client.create_loop(
@@ -126,9 +126,9 @@ class TestLoopItClientMethods:
             transaction_type=TransactionType.PURCHASE_OFFER,
             status=LoopStatus.PRE_OFFER,
             profile_id=123,
-            participants=participants
+            participants=participants,
         )
-        
+
         assert result["data"]["name"] == "Transaction with Participants"
 
     @responses.activate
@@ -142,19 +142,19 @@ class TestLoopItClientMethods:
                     "id": 999,
                     "name": "String Enum Loop",
                     "status": "SOLD",
-                    "transactionType": "PURCHASED"
+                    "transactionType": "PURCHASED",
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.create_loop(
             name="String Enum Loop",
             transaction_type="PURCHASED",
             status="SOLD",
-            profile_id=123
+            profile_id=123,
         )
-        
+
         assert result["data"]["transactionType"] == "PURCHASED"
         assert result["data"]["status"] == "SOLD"
 
@@ -169,10 +169,10 @@ class TestLoopItClientMethods:
                     "id": 999,
                     "name": "Complete Transaction",
                     "status": "PRE_OFFER",
-                    "transactionType": "PURCHASE_OFFER"
+                    "transactionType": "PURCHASE_OFFER",
                 }
             },
-            status=201
+            status=201,
         )
 
         participants = [
@@ -180,7 +180,7 @@ class TestLoopItClientMethods:
                 "fullName": "Complete Buyer",
                 "email": "buyer@example.com",
                 "role": ParticipantRole.BUYER.value,
-                "phone": "+1 (555) 123-4567"
+                "phone": "+1 (555) 123-4567",
             }
         ]
 
@@ -197,9 +197,9 @@ class TestLoopItClientMethods:
             zip_code="90210",
             county="Complete County",
             mls_property_id="MLS123456",
-            participants=participants
+            participants=participants,
         )
-        
+
         assert result["data"]["name"] == "Complete Transaction"
 
     @responses.activate
@@ -209,7 +209,7 @@ class TestLoopItClientMethods:
             responses.POST,
             "https://api-gateway.dotloop.com/public/v2/loop-it",
             json={"message": "Invalid transaction type"},
-            status=400
+            status=400,
         )
 
         with pytest.raises(DotloopError):
@@ -217,5 +217,5 @@ class TestLoopItClientMethods:
                 name="Invalid Loop",
                 transaction_type="INVALID_TYPE",
                 status=LoopStatus.PRE_OFFER,
-                profile_id=123
-            ) 
+                profile_id=123,
+            )

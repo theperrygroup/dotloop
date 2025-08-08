@@ -3,14 +3,14 @@
 import pytest
 
 from dotloop.exceptions import (
-    DotloopError,
     AuthenticationError,
     AuthorizationError,
-    ValidationError,
+    DotloopError,
     NotFoundError,
     RateLimitError,
+    RedirectError,
     ServerError,
-    RedirectError
+    ValidationError,
 )
 
 
@@ -99,9 +99,9 @@ class TestSpecificExceptions:
             NotFoundError("test"),
             RateLimitError("test"),
             ServerError("test"),
-            RedirectError("test")
+            RedirectError("test"),
         ]
-        
+
         for exc in exceptions:
             assert isinstance(exc, DotloopError)
             assert isinstance(exc, Exception)
@@ -110,11 +110,9 @@ class TestSpecificExceptions:
         """Test exception with all parameters."""
         response_data = {"error": "detailed error"}
         error = ValidationError(
-            "Validation failed",
-            status_code=422,
-            response_data=response_data
+            "Validation failed", status_code=422, response_data=response_data
         )
-        
+
         assert str(error) == "Validation failed"
         assert error.status_code == 422
-        assert error.response_data == response_data 
+        assert error.response_data == response_data

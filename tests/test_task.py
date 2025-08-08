@@ -3,8 +3,8 @@
 import pytest
 import responses
 
-from dotloop.task import TaskClient
 from dotloop.exceptions import AuthenticationError, DotloopError, NotFoundError
+from dotloop.task import TaskClient
 
 
 class TestTaskClientInit:
@@ -39,21 +39,21 @@ class TestTaskClientMethods:
                     {
                         "id": 1,
                         "name": "Pre-Listing",
-                        "description": "Tasks before listing"
+                        "description": "Tasks before listing",
                     },
                     {
                         "id": 2,
                         "name": "Under Contract",
-                        "description": "Tasks after contract"
-                    }
+                        "description": "Tasks after contract",
+                    },
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.list_task_lists(profile_id=123, loop_id=456)
-        
+
         assert len(result["data"]) == 2
         assert result["data"][0]["name"] == "Pre-Listing"
         assert result["data"][1]["name"] == "Under Contract"
@@ -69,18 +69,14 @@ class TestTaskClientMethods:
                     "id": 789,
                     "name": "Pre-Listing",
                     "description": "Tasks before listing",
-                    "taskCount": 5
+                    "taskCount": 5,
                 }
             },
-            status=200
+            status=200,
         )
 
-        result = self.client.get_task_list(
-            profile_id=123, 
-            loop_id=456, 
-            tasklist_id=789
-        )
-        
+        result = self.client.get_task_list(profile_id=123, loop_id=456, tasklist_id=789)
+
         assert result["data"]["name"] == "Pre-Listing"
         assert result["data"]["taskCount"] == 5
 
@@ -96,26 +92,22 @@ class TestTaskClientMethods:
                         "id": 1,
                         "name": "Order CMA",
                         "status": "PENDING",
-                        "dueDate": "2024-01-15"
+                        "dueDate": "2024-01-15",
                     },
                     {
                         "id": 2,
                         "name": "Schedule Photos",
                         "status": "COMPLETE",
-                        "completedDate": "2024-01-10"
-                    }
+                        "completedDate": "2024-01-10",
+                    },
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
-        result = self.client.list_tasks(
-            profile_id=123, 
-            loop_id=456, 
-            tasklist_id=789
-        )
-        
+        result = self.client.list_tasks(profile_id=123, loop_id=456, tasklist_id=789)
+
         assert len(result["data"]) == 2
         assert result["data"][0]["name"] == "Order CMA"
         assert result["data"][0]["status"] == "PENDING"
@@ -133,19 +125,16 @@ class TestTaskClientMethods:
                     "name": "Order CMA",
                     "status": "PENDING",
                     "dueDate": "2024-01-15",
-                    "description": "Order comparative market analysis"
+                    "description": "Order comparative market analysis",
                 }
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_task(
-            profile_id=123, 
-            loop_id=456, 
-            tasklist_id=789,
-            task_id=101
+            profile_id=123, loop_id=456, tasklist_id=789, task_id=101
         )
-        
+
         assert result["data"]["name"] == "Order CMA"
         assert result["data"]["status"] == "PENDING"
         assert result["data"]["dueDate"] == "2024-01-15"
@@ -160,11 +149,11 @@ class TestTaskClientMethods:
             json={
                 "data": [
                     {"id": 1, "name": "Pre-Listing"},
-                    {"id": 2, "name": "Under Contract"}
+                    {"id": 2, "name": "Under Contract"},
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         # Mock tasks for first task list
@@ -174,11 +163,11 @@ class TestTaskClientMethods:
             json={
                 "data": [
                     {"id": 1, "name": "Task 1", "status": "PENDING"},
-                    {"id": 2, "name": "Task 2", "status": "COMPLETE"}
+                    {"id": 2, "name": "Task 2", "status": "COMPLETE"},
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         # Mock tasks for second task list
@@ -186,16 +175,14 @@ class TestTaskClientMethods:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist/2/task",
             json={
-                "data": [
-                    {"id": 3, "name": "Task 3", "status": "PENDING"}
-                ],
-                "meta": {"total": 1}
+                "data": [{"id": 3, "name": "Task 3", "status": "PENDING"}],
+                "meta": {"total": 1},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_all_tasks_in_loop(profile_id=123, loop_id=456)
-        
+
         assert "Pre-Listing" in result
         assert "Under Contract" in result
         assert len(result["Pre-Listing"]) == 2
@@ -208,11 +195,8 @@ class TestTaskClientMethods:
         responses.add(
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist",
-            json={
-                "data": [{"id": 1, "name": "Test List"}],
-                "meta": {"total": 1}
-            },
-            status=200
+            json={"data": [{"id": 1, "name": "Test List"}], "meta": {"total": 1}},
+            status=200,
         )
 
         responses.add(
@@ -222,15 +206,15 @@ class TestTaskClientMethods:
                 "data": [
                     {"id": 1, "name": "Task 1", "status": "COMPLETE"},
                     {"id": 2, "name": "Task 2", "status": "PENDING"},
-                    {"id": 3, "name": "Task 3", "status": "PENDING"}
+                    {"id": 3, "name": "Task 3", "status": "PENDING"},
                 ],
-                "meta": {"total": 3}
+                "meta": {"total": 3},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_task_summary(profile_id=123, loop_id=456)
-        
+
         assert result["total_tasks"] == 3
         assert result["completed_tasks"] == 1
         assert result["pending_tasks"] == 2
@@ -243,16 +227,12 @@ class TestTaskClientMethods:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist/789",
             json={"message": "Task list not found"},
-            status=404
+            status=404,
         )
 
         with pytest.raises(NotFoundError) as exc_info:
-            self.client.get_task_list(
-                profile_id=123, 
-                loop_id=456, 
-                tasklist_id=789
-            )
-        
+            self.client.get_task_list(profile_id=123, loop_id=456, tasklist_id=789)
+
         assert "Resource not found" in str(exc_info.value)
         assert exc_info.value.status_code == 404
 
@@ -266,13 +246,13 @@ class TestTaskClientMethods:
             json={
                 "data": [
                     {"id": 1, "name": "Pre-Closing Tasks"},
-                    {"id": 2, "name": "Closing Tasks"}
+                    {"id": 2, "name": "Closing Tasks"},
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
-        
+
         # Mock tasks for first task list
         responses.add(
             responses.GET,
@@ -280,13 +260,13 @@ class TestTaskClientMethods:
             json={
                 "data": [
                     {"id": 1, "name": "Task 1", "status": "PENDING"},
-                    {"id": 2, "name": "Task 2", "status": "COMPLETE"}
+                    {"id": 2, "name": "Task 2", "status": "COMPLETE"},
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
-        
+
         # Mock tasks for second task list
         responses.add(
             responses.GET,
@@ -294,15 +274,15 @@ class TestTaskClientMethods:
             json={
                 "data": [
                     {"id": 3, "name": "Task 3", "status": "IN_PROGRESS"},
-                    {"id": 4, "name": "Task 4", "status": "DONE"}
+                    {"id": 4, "name": "Task 4", "status": "DONE"},
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_pending_tasks(profile_id=123, loop_id=456)
-        
+
         assert "Pre-Closing Tasks" in result
         assert "Closing Tasks" in result
         assert len(result["Pre-Closing Tasks"]) == 1  # Only pending task
@@ -320,13 +300,13 @@ class TestTaskClientMethods:
             json={
                 "data": [
                     {"id": 1, "name": "Pre-Closing Tasks"},
-                    {"id": 2, "name": "Closing Tasks"}
+                    {"id": 2, "name": "Closing Tasks"},
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
-        
+
         # Mock tasks for first task list
         responses.add(
             responses.GET,
@@ -334,13 +314,13 @@ class TestTaskClientMethods:
             json={
                 "data": [
                     {"id": 1, "name": "Task 1", "status": "PENDING"},
-                    {"id": 2, "name": "Task 2", "status": "COMPLETE"}
+                    {"id": 2, "name": "Task 2", "status": "COMPLETE"},
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
-        
+
         # Mock tasks for second task list
         responses.add(
             responses.GET,
@@ -348,15 +328,15 @@ class TestTaskClientMethods:
             json={
                 "data": [
                     {"id": 3, "name": "Task 3", "status": "IN_PROGRESS"},
-                    {"id": 4, "name": "Task 4", "status": "COMPLETED"}
+                    {"id": 4, "name": "Task 4", "status": "COMPLETED"},
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_completed_tasks(profile_id=123, loop_id=456)
-        
+
         assert "Pre-Closing Tasks" in result
         assert "Closing Tasks" in result
         assert len(result["Pre-Closing Tasks"]) == 1  # Only completed task
@@ -372,14 +352,12 @@ class TestTaskClientMethods:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist",
             json={
-                "data": [
-                    {"id": 1, "name": "All Complete Tasks"}
-                ],
-                "meta": {"total": 1}
+                "data": [{"id": 1, "name": "All Complete Tasks"}],
+                "meta": {"total": 1},
             },
-            status=200
+            status=200,
         )
-        
+
         # Mock tasks - all complete
         responses.add(
             responses.GET,
@@ -387,15 +365,15 @@ class TestTaskClientMethods:
             json={
                 "data": [
                     {"id": 1, "name": "Task 1", "status": "COMPLETE"},
-                    {"id": 2, "name": "Task 2", "status": "DONE"}
+                    {"id": 2, "name": "Task 2", "status": "DONE"},
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_pending_tasks(profile_id=123, loop_id=456)
-        
+
         assert result == {}  # No pending tasks
 
     @responses.activate
@@ -406,14 +384,12 @@ class TestTaskClientMethods:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist",
             json={
-                "data": [
-                    {"id": 1, "name": "All Pending Tasks"}
-                ],
-                "meta": {"total": 1}
+                "data": [{"id": 1, "name": "All Pending Tasks"}],
+                "meta": {"total": 1},
             },
-            status=200
+            status=200,
         )
-        
+
         # Mock tasks - all pending
         responses.add(
             responses.GET,
@@ -421,15 +397,15 @@ class TestTaskClientMethods:
             json={
                 "data": [
                     {"id": 1, "name": "Task 1", "status": "PENDING"},
-                    {"id": 2, "name": "Task 2", "status": "IN_PROGRESS"}
+                    {"id": 2, "name": "Task 2", "status": "IN_PROGRESS"},
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_completed_tasks(profile_id=123, loop_id=456)
-        
+
         assert result == {}  # No completed tasks
 
     @responses.activate
@@ -439,17 +415,14 @@ class TestTaskClientMethods:
         responses.add(
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/tasklist",
-            json={
-                "data": [],
-                "meta": {"total": 0}
-            },
-            status=200
+            json={"data": [], "meta": {"total": 0}},
+            status=200,
         )
 
         result = self.client.get_task_summary(profile_id=123, loop_id=456)
-        
+
         assert result["total_tasks"] == 0
         assert result["completed_tasks"] == 0
         assert result["pending_tasks"] == 0
         assert result["completion_percentage"] == 0
-        assert result["task_lists"] == {} 
+        assert result["task_lists"] == {}

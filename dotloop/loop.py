@@ -180,4 +180,4 @@ class LoopClient(BaseClient):
             else:
                 data["transactionType"] = transaction_type
 
-        return self.patch(f"/profile/{profile_id}/loop/{loop_id}", data=data) 
+        return self.patch(f"/profile/{profile_id}/loop/{loop_id}", data=data)

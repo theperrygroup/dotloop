@@ -5,22 +5,23 @@ __author__ = "The Perry Group"
 __email__ = "dev@theperry.group"
 __description__ = "Python wrapper for Dotloop API - Real estate transaction management and document handling"
 
-# Import main classes
-from .client import DotloopClient
 from .account import AccountClient
 from .activity import ActivityClient
+from .auth import AuthClient
+
+# Import main classes
+from .client import DotloopClient
 from .contact import ContactClient
 from .document import DocumentClient
-from .folder import FolderClient
-from .loop import LoopClient
-from .loop_detail import LoopDetailClient
-from .loop_it import LoopItClient
-from .participant import ParticipantClient
-from .profile import ProfileClient
-from .task import TaskClient
-from .template import TemplateClient
-from .webhook import WebhookClient
-from .auth import AuthClient
+from .enums import (
+    LoopSortCategory,
+    LoopStatus,
+    ParticipantRole,
+    ProfileType,
+    SortDirection,
+    TransactionType,
+    WebhookEventType,
+)
 from .exceptions import (
     AuthenticationError,
     AuthorizationError,
@@ -31,19 +32,19 @@ from .exceptions import (
     ServerError,
     ValidationError,
 )
-from .enums import (
-    LoopSortCategory,
-    LoopStatus,
-    ParticipantRole,
-    ProfileType,
-    SortDirection,
-    TransactionType,
-    WebhookEventType,
-)
+from .folder import FolderClient
+from .loop import LoopClient
+from .loop_detail import LoopDetailClient
+from .loop_it import LoopItClient
+from .participant import ParticipantClient
+from .profile import ProfileClient
+from .task import TaskClient
+from .template import TemplateClient
+from .webhook import WebhookClient
 
 __all__ = [
     "__version__",
-    "__author__", 
+    "__author__",
     "__email__",
     "__description__",
     # Main client
@@ -66,7 +67,7 @@ __all__ = [
     # Exceptions
     "DotloopError",
     "AuthenticationError",
-    "AuthorizationError", 
+    "AuthorizationError",
     "ValidationError",
     "NotFoundError",
     "RateLimitError",

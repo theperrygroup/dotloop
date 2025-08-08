@@ -3,8 +3,8 @@
 import pytest
 import responses
 
-from dotloop.folder import FolderClient
 from dotloop.exceptions import AuthenticationError, DotloopError, NotFoundError
+from dotloop.folder import FolderClient
 
 
 class TestFolderClientInit:
@@ -40,22 +40,22 @@ class TestFolderClientMethods:
                         "id": 1,
                         "name": "Purchase Agreement",
                         "created": "2024-01-15T10:00:00Z",
-                        "documentCount": 5
+                        "documentCount": 5,
                     },
                     {
                         "id": 2,
                         "name": "Inspection Reports",
                         "created": "2024-01-14T09:00:00Z",
-                        "documentCount": 3
-                    }
+                        "documentCount": 3,
+                    },
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.list_folders(profile_id=123, loop_id=456)
-        
+
         assert len(result["data"]) == 2
         assert result["data"][0]["name"] == "Purchase Agreement"
         assert result["data"][1]["name"] == "Inspection Reports"
@@ -72,14 +72,14 @@ class TestFolderClientMethods:
                     "name": "Purchase Agreement",
                     "created": "2024-01-15T10:00:00Z",
                     "documentCount": 5,
-                    "description": "All purchase agreement documents"
+                    "description": "All purchase agreement documents",
                 }
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_folder(profile_id=123, loop_id=456, folder_id=789)
-        
+
         assert result["data"]["name"] == "Purchase Agreement"
         assert result["data"]["documentCount"] == 5
         assert result["data"]["description"] == "All purchase agreement documents"
@@ -95,18 +95,16 @@ class TestFolderClientMethods:
                     "id": 999,
                     "name": "New Folder",
                     "created": "2024-01-15T12:00:00Z",
-                    "documentCount": 0
+                    "documentCount": 0,
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.create_folder(
-            profile_id=123,
-            loop_id=456,
-            name="New Folder"
+            profile_id=123, loop_id=456, name="New Folder"
         )
-        
+
         assert result["data"]["name"] == "New Folder"
         assert result["data"]["documentCount"] == 0
 
@@ -121,19 +119,16 @@ class TestFolderClientMethods:
                     "id": 789,
                     "name": "Updated Folder Name",
                     "created": "2024-01-15T10:00:00Z",
-                    "documentCount": 5
+                    "documentCount": 5,
                 }
             },
-            status=200
+            status=200,
         )
 
         result = self.client.update_folder(
-            profile_id=123,
-            loop_id=456,
-            folder_id=789,
-            name="Updated Folder Name"
+            profile_id=123, loop_id=456, folder_id=789, name="Updated Folder Name"
         )
-        
+
         assert result["data"]["name"] == "Updated Folder Name"
 
     @responses.activate
@@ -143,11 +138,11 @@ class TestFolderClientMethods:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/folder/999",
             json={"message": "Folder not found"},
-            status=404
+            status=404,
         )
 
         with pytest.raises(NotFoundError) as exc_info:
             self.client.get_folder(profile_id=123, loop_id=456, folder_id=999)
-        
+
         assert "Resource not found" in str(exc_info.value)
-        assert exc_info.value.status_code == 404 
+        assert exc_info.value.status_code == 404

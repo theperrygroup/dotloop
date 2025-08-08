@@ -145,4 +145,4 @@ class LoopItClient(BaseClient):
         if profile_id is not None:
             params["profile_id"] = profile_id
 
-        return self.post("/loop-it", data=data, params=params) 
+        return self.post("/loop-it", data=data, params=params)

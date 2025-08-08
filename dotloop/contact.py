@@ -205,4 +205,4 @@ class ContactClient(BaseClient):
             result = client.contact.delete_contact(123)
             ```
         """
-        return self.delete(f"/contact/{contact_id}") 
+        return self.delete(f"/contact/{contact_id}")

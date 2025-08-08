@@ -41,23 +41,23 @@ class TestContactClientMethods:
                         "firstName": "John",
                         "lastName": "Doe",
                         "email": "john.doe@example.com",
-                        "phone": "+1 (555) 123-4567"
+                        "phone": "+1 (555) 123-4567",
                     },
                     {
                         "id": 2,
                         "firstName": "Jane",
                         "lastName": "Smith",
                         "email": "jane.smith@example.com",
-                        "phone": "+1 (555) 987-6543"
-                    }
+                        "phone": "+1 (555) 987-6543",
+                    },
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.list_contacts()
-        
+
         assert len(result["data"]) == 2
         assert result["data"][0]["firstName"] == "John"
         assert result["data"][1]["firstName"] == "Jane"
@@ -74,16 +74,16 @@ class TestContactClientMethods:
                         "id": 1,
                         "firstName": "John",
                         "lastName": "Doe",
-                        "email": "john.doe@example.com"
+                        "email": "john.doe@example.com",
                     }
                 ],
-                "meta": {"total": 1}
+                "meta": {"total": 1},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.list_contacts()
-        
+
         assert len(result["data"]) == 1
 
     @responses.activate
@@ -99,14 +99,14 @@ class TestContactClientMethods:
                     "lastName": "Doe",
                     "email": "john.doe@example.com",
                     "phone": "+1 (555) 123-4567",
-                    "company": "Real Estate Co"
+                    "company": "Real Estate Co",
                 }
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_contact(contact_id=123)
-        
+
         assert result["data"]["firstName"] == "John"
         assert result["data"]["lastName"] == "Doe"
         assert result["data"]["company"] == "Real Estate Co"
@@ -118,12 +118,12 @@ class TestContactClientMethods:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/contact/999",
             json={"message": "Contact not found"},
-            status=404
+            status=404,
         )
 
         with pytest.raises(NotFoundError) as exc_info:
             self.client.get_contact(contact_id=999)
-        
+
         assert "Resource not found" in str(exc_info.value)
         assert exc_info.value.status_code == 404
 
@@ -139,19 +139,19 @@ class TestContactClientMethods:
                     "firstName": "New",
                     "lastName": "Contact",
                     "email": "new.contact@example.com",
-                    "phone": "+1 (555) 111-2222"
+                    "phone": "+1 (555) 111-2222",
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.create_contact(
             first_name="New",
             last_name="Contact",
             email="new.contact@example.com",
-            phone="+1 (555) 111-2222"
+            phone="+1 (555) 111-2222",
         )
-        
+
         assert result["data"]["firstName"] == "New"
         assert result["data"]["lastName"] == "Contact"
         assert result["data"]["email"] == "new.contact@example.com"
@@ -173,10 +173,10 @@ class TestContactClientMethods:
                     "address": "123 Main St",
                     "city": "Test City",
                     "state": "CA",
-                    "zipCode": "12345"
+                    "zipCode": "12345",
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.create_contact(
@@ -188,9 +188,9 @@ class TestContactClientMethods:
             address="123 Main St",
             city="Test City",
             state="CA",
-            zip_code="12345"
+            zip_code="12345",
         )
-        
+
         assert result["data"]["company"] == "Test Company"
         assert result["data"]["address"] == "123 Main St"
 
@@ -206,19 +206,19 @@ class TestContactClientMethods:
                     "firstName": "Updated",
                     "lastName": "Contact",
                     "email": "updated@example.com",
-                    "phone": "+1 (555) 999-8888"
+                    "phone": "+1 (555) 999-8888",
                 }
             },
-            status=200
+            status=200,
         )
 
         result = self.client.update_contact(
             contact_id=123,
             first_name="Updated",
             email="updated@example.com",
-            phone="+1 (555) 999-8888"
+            phone="+1 (555) 999-8888",
         )
-        
+
         assert result["data"]["firstName"] == "Updated"
         assert result["data"]["email"] == "updated@example.com"
 
@@ -234,17 +234,14 @@ class TestContactClientMethods:
                     "firstName": "John",
                     "lastName": "Doe",
                     "email": "john.doe@example.com",
-                    "phone": "+1 (555) 999-0000"
+                    "phone": "+1 (555) 999-0000",
                 }
             },
-            status=200
+            status=200,
         )
 
-        result = self.client.update_contact(
-            contact_id=123,
-            phone="+1 (555) 999-0000"
-        )
-        
+        result = self.client.update_contact(contact_id=123, phone="+1 (555) 999-0000")
+
         assert result["data"]["phone"] == "+1 (555) 999-0000"
 
     @responses.activate
@@ -254,11 +251,11 @@ class TestContactClientMethods:
             responses.DELETE,
             "https://api-gateway.dotloop.com/public/v2/contact/123",
             json={"message": "Contact deleted successfully"},
-            status=200
+            status=200,
         )
 
         result = self.client.delete_contact(contact_id=123)
-        
+
         assert "message" in result
 
     @responses.activate
@@ -268,8 +265,8 @@ class TestContactClientMethods:
             responses.DELETE,
             "https://api-gateway.dotloop.com/public/v2/contact/999",
             json={"message": "Contact not found"},
-            status=404
+            status=404,
         )
 
         with pytest.raises(NotFoundError):
-            self.client.delete_contact(contact_id=999) 
+            self.client.delete_contact(contact_id=999)

@@ -1,10 +1,18 @@
 """Custom exceptions for the Dotloop API wrapper."""
 
 
+from typing import Any, Dict, Optional
+
+
 class DotloopError(Exception):
     """Base exception for all Dotloop API errors."""
 
-    def __init__(self, message: str, status_code: int = None, response_data: dict = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        status_code: Optional[int] = None,
+        response_data: Optional[Dict[str, Any]] = None,
+    ) -> None:
         """Initialize the exception.
 
         Args:
@@ -58,11 +66,11 @@ class RedirectError(DotloopError):
     """Raised when a resource has been moved (e.g., merged loops)."""
 
     def __init__(
-        self, 
-        message: str, 
-        status_code: int = None, 
-        response_data: dict = None,
-        location: str = None
+        self,
+        message: str,
+        status_code: Optional[int] = None,
+        response_data: Optional[Dict[str, Any]] = None,
+        location: Optional[str] = None,
     ) -> None:
         """Initialize the redirect exception.
 
@@ -73,4 +81,4 @@ class RedirectError(DotloopError):
             location: New location URL from Location header
         """
         super().__init__(message, status_code, response_data)
-        self.location = location 
+        self.location = location

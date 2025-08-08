@@ -3,9 +3,9 @@
 import pytest
 import responses
 
-from dotloop.participant import ParticipantClient
 from dotloop.enums import ParticipantRole
 from dotloop.exceptions import AuthenticationError, DotloopError, NotFoundError
+from dotloop.participant import ParticipantClient
 
 
 class TestParticipantClientInit:
@@ -41,22 +41,22 @@ class TestParticipantClientMethods:
                         "id": 1,
                         "fullName": "John Buyer",
                         "email": "john@example.com",
-                        "role": "BUYER"
+                        "role": "BUYER",
                     },
                     {
                         "id": 2,
                         "fullName": "Jane Agent",
                         "email": "jane@realty.com",
-                        "role": "BUYING_AGENT"
-                    }
+                        "role": "BUYING_AGENT",
+                    },
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.list_participants(profile_id=123, loop_id=456)
-        
+
         assert len(result["data"]) == 2
         assert result["data"][0]["fullName"] == "John Buyer"
         assert result["data"][0]["role"] == "BUYER"
@@ -73,18 +73,16 @@ class TestParticipantClientMethods:
                     "fullName": "John Buyer",
                     "email": "john@example.com",
                     "role": "BUYER",
-                    "phone": "+1 (555) 123-4567"
+                    "phone": "+1 (555) 123-4567",
                 }
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_participant(
-            profile_id=123, 
-            loop_id=456, 
-            participant_id=789
+            profile_id=123, loop_id=456, participant_id=789
         )
-        
+
         assert result["data"]["fullName"] == "John Buyer"
         assert result["data"]["role"] == "BUYER"
 
@@ -100,10 +98,10 @@ class TestParticipantClientMethods:
                     "fullName": "New Participant",
                     "email": "new@example.com",
                     "role": "BUYER",
-                    "phone": "+1 (555) 999-9999"
+                    "phone": "+1 (555) 999-9999",
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.add_participant(
@@ -112,9 +110,9 @@ class TestParticipantClientMethods:
             full_name="New Participant",
             email="new@example.com",
             role=ParticipantRole.BUYER,
-            phone="+1 (555) 999-9999"
+            phone="+1 (555) 999-9999",
         )
-        
+
         assert result["data"]["fullName"] == "New Participant"
         assert result["data"]["role"] == "BUYER"
 
@@ -129,10 +127,10 @@ class TestParticipantClientMethods:
                     "id": 999,
                     "fullName": "New Participant",
                     "email": "new@example.com",
-                    "role": "SELLER"
+                    "role": "SELLER",
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.add_participant(
@@ -140,9 +138,9 @@ class TestParticipantClientMethods:
             loop_id=456,
             full_name="New Participant",
             email="new@example.com",
-            role="SELLER"
+            role="SELLER",
         )
-        
+
         assert result["data"]["role"] == "SELLER"
 
     @responses.activate
@@ -157,10 +155,10 @@ class TestParticipantClientMethods:
                     "fullName": "Updated Name",
                     "email": "updated@example.com",
                     "role": "BUYER",
-                    "phone": "+1 (555) 888-8888"
+                    "phone": "+1 (555) 888-8888",
                 }
             },
-            status=200
+            status=200,
         )
 
         result = self.client.update_participant(
@@ -168,9 +166,9 @@ class TestParticipantClientMethods:
             loop_id=456,
             participant_id=789,
             full_name="Updated Name",
-            phone="+1 (555) 888-8888"
+            phone="+1 (555) 888-8888",
         )
-        
+
         assert result["data"]["fullName"] == "Updated Name"
         assert result["data"]["phone"] == "+1 (555) 888-8888"
 
@@ -181,15 +179,13 @@ class TestParticipantClientMethods:
             responses.DELETE,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/participant/789",
             json={"message": "Participant removed successfully"},
-            status=200
+            status=200,
         )
 
         result = self.client.remove_participant(
-            profile_id=123,
-            loop_id=456,
-            participant_id=789
+            profile_id=123, loop_id=456, participant_id=789
         )
-        
+
         assert "message" in result
 
     @responses.activate
@@ -203,19 +199,19 @@ class TestParticipantClientMethods:
                     "id": 999,
                     "fullName": "John Buyer",
                     "email": "john.buyer@example.com",
-                    "role": "BUYER"
+                    "role": "BUYER",
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.add_buyer(
             profile_id=123,
             loop_id=456,
             full_name="John Buyer",
-            email="john.buyer@example.com"
+            email="john.buyer@example.com",
         )
-        
+
         assert result["data"]["role"] == "BUYER"
 
     @responses.activate
@@ -229,19 +225,19 @@ class TestParticipantClientMethods:
                     "id": 999,
                     "fullName": "Jane Seller",
                     "email": "jane.seller@example.com",
-                    "role": "SELLER"
+                    "role": "SELLER",
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.add_seller(
             profile_id=123,
             loop_id=456,
             full_name="Jane Seller",
-            email="jane.seller@example.com"
+            email="jane.seller@example.com",
         )
-        
+
         assert result["data"]["role"] == "SELLER"
 
     @responses.activate
@@ -255,10 +251,10 @@ class TestParticipantClientMethods:
                     "id": 999,
                     "fullName": "Bob Agent",
                     "email": "bob.agent@realty.com",
-                    "role": "LISTING_AGENT"
+                    "role": "LISTING_AGENT",
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.add_agent(
@@ -266,9 +262,9 @@ class TestParticipantClientMethods:
             loop_id=456,
             full_name="Bob Agent",
             email="bob.agent@realty.com",
-            role=ParticipantRole.LISTING_AGENT
+            role=ParticipantRole.LISTING_AGENT,
         )
-        
+
         assert result["data"]["role"] == "LISTING_AGENT"
 
     @responses.activate
@@ -278,16 +274,12 @@ class TestParticipantClientMethods:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/participant/789",
             json={"message": "Participant not found"},
-            status=404
+            status=404,
         )
 
         with pytest.raises(NotFoundError) as exc_info:
-            self.client.get_participant(
-                profile_id=123, 
-                loop_id=456, 
-                participant_id=789
-            )
-        
+            self.client.get_participant(profile_id=123, loop_id=456, participant_id=789)
+
         assert "Resource not found" in str(exc_info.value)
         assert exc_info.value.status_code == 404
 
@@ -309,10 +301,10 @@ class TestParticipantClientMethods:
                     "city": "Anytown",
                     "state": "CA",
                     "zipCode": "12345",
-                    "country": "USA"
+                    "country": "USA",
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.add_participant(
@@ -327,9 +319,9 @@ class TestParticipantClientMethods:
             city="Anytown",
             state="CA",
             zip_code="12345",
-            country="USA"
+            country="USA",
         )
-        
+
         assert result["data"]["fullName"] == "John Complete"
         assert result["data"]["company"] == "ABC Corp"
         assert result["data"]["address"] == "123 Main St"
@@ -352,10 +344,10 @@ class TestParticipantClientMethods:
                     "city": "Newtown",
                     "state": "NY",
                     "zipCode": "54321",
-                    "country": "USA"
+                    "country": "USA",
                 }
             },
-            status=200
+            status=200,
         )
 
         result = self.client.update_participant(
@@ -371,9 +363,9 @@ class TestParticipantClientMethods:
             city="Newtown",
             state="NY",
             zip_code="54321",
-            country="USA"
+            country="USA",
         )
-        
+
         assert result["data"]["fullName"] == "John Updated"
         assert result["data"]["role"] == "SELLER"
         assert result["data"]["company"] == "XYZ Corp"
@@ -385,20 +377,13 @@ class TestParticipantClientMethods:
             responses.PATCH,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/participant/789",
             json={
-                "data": {
-                    "id": 789,
-                    "fullName": "John Updated",
-                    "role": "CUSTOM_ROLE"
-                }
+                "data": {"id": 789, "fullName": "John Updated", "role": "CUSTOM_ROLE"}
             },
-            status=200
+            status=200,
         )
 
         result = self.client.update_participant(
-            profile_id=123,
-            loop_id=456,
-            participant_id=789,
-            role="CUSTOM_ROLE"
+            profile_id=123, loop_id=456, participant_id=789, role="CUSTOM_ROLE"
         )
-        
-        assert result["data"]["role"] == "CUSTOM_ROLE" 
+
+        assert result["data"]["role"] == "CUSTOM_ROLE"

@@ -3,9 +3,9 @@
 import pytest
 import responses
 
-from dotloop.webhook import WebhookClient
 from dotloop.enums import WebhookEventType
 from dotloop.exceptions import AuthenticationError, DotloopError, NotFoundError
+from dotloop.webhook import WebhookClient
 
 
 class TestWebhookClientInit:
@@ -42,23 +42,23 @@ class TestWebhookClientMethods:
                         "name": "My App Webhook",
                         "url": "https://myapp.com/webhook",
                         "active": True,
-                        "events": ["LOOP_CREATED", "DOCUMENT_UPLOADED"]
+                        "events": ["LOOP_CREATED", "DOCUMENT_UPLOADED"],
                     },
                     {
                         "id": 2,
                         "name": "Test Webhook",
                         "url": "https://test.com/webhook",
                         "active": False,
-                        "events": ["PARTICIPANT_ADDED"]
-                    }
+                        "events": ["PARTICIPANT_ADDED"],
+                    },
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.list_subscriptions()
-        
+
         assert len(result["data"]) == 2
         assert result["data"][0]["name"] == "My App Webhook"
         assert result["data"][0]["active"] is True
@@ -77,14 +77,14 @@ class TestWebhookClientMethods:
                     "url": "https://myapp.com/webhook",
                     "active": True,
                     "events": ["LOOP_CREATED", "DOCUMENT_UPLOADED"],
-                    "description": "Webhook for loop events"
+                    "description": "Webhook for loop events",
                 }
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_subscription(subscription_id=123)
-        
+
         assert result["data"]["name"] == "My App Webhook"
         assert result["data"]["active"] is True
         assert len(result["data"]["events"]) == 2
@@ -101,18 +101,18 @@ class TestWebhookClientMethods:
                     "name": "New Webhook",
                     "url": "https://newapp.com/webhook",
                     "active": True,
-                    "events": ["LOOP_CREATED", "PARTICIPANT_ADDED"]
+                    "events": ["LOOP_CREATED", "PARTICIPANT_ADDED"],
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.create_subscription(
             name="New Webhook",
             url="https://newapp.com/webhook",
-            events=[WebhookEventType.LOOP_CREATED, WebhookEventType.PARTICIPANT_ADDED]
+            events=[WebhookEventType.LOOP_CREATED, WebhookEventType.PARTICIPANT_ADDED],
         )
-        
+
         assert result["data"]["name"] == "New Webhook"
         assert result["data"]["active"] is True
 
@@ -128,18 +128,18 @@ class TestWebhookClientMethods:
                     "name": "String Events Webhook",
                     "url": "https://app.com/webhook",
                     "active": True,
-                    "events": ["DOCUMENT_UPLOADED"]
+                    "events": ["DOCUMENT_UPLOADED"],
                 }
             },
-            status=201
+            status=201,
         )
 
         result = self.client.create_subscription(
             name="String Events Webhook",
             url="https://app.com/webhook",
-            events=["DOCUMENT_UPLOADED"]
+            events=["DOCUMENT_UPLOADED"],
         )
-        
+
         assert result["data"]["name"] == "String Events Webhook"
 
     @responses.activate
@@ -154,19 +154,19 @@ class TestWebhookClientMethods:
                     "name": "Updated Webhook",
                     "url": "https://updated.com/webhook",
                     "active": False,
-                    "events": ["LOOP_CREATED"]
+                    "events": ["LOOP_CREATED"],
                 }
             },
-            status=200
+            status=200,
         )
 
         result = self.client.update_subscription(
             subscription_id=123,
             name="Updated Webhook",
             url="https://updated.com/webhook",
-            active=False
+            active=False,
         )
-        
+
         assert result["data"]["name"] == "Updated Webhook"
         assert result["data"]["active"] is False
 
@@ -177,11 +177,11 @@ class TestWebhookClientMethods:
             responses.DELETE,
             "https://api-gateway.dotloop.com/public/v2/subscription/123",
             json={"message": "Subscription deleted successfully"},
-            status=200
+            status=200,
         )
 
         result = self.client.delete_subscription(subscription_id=123)
-        
+
         assert "message" in result
 
     @responses.activate
@@ -197,23 +197,23 @@ class TestWebhookClientMethods:
                         "type": "LOOP_CREATED",
                         "status": "SUCCESS",
                         "attempts": 1,
-                        "createdDate": "2024-01-15T10:00:00Z"
+                        "createdDate": "2024-01-15T10:00:00Z",
                     },
                     {
                         "id": 2,
                         "type": "DOCUMENT_UPLOADED",
                         "status": "FAILED",
                         "attempts": 3,
-                        "createdDate": "2024-01-15T11:00:00Z"
-                    }
+                        "createdDate": "2024-01-15T11:00:00Z",
+                    },
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.list_events(subscription_id=123)
-        
+
         assert len(result["data"]) == 2
         assert result["data"][0]["type"] == "LOOP_CREATED"
         assert result["data"][0]["status"] == "SUCCESS"
@@ -232,14 +232,14 @@ class TestWebhookClientMethods:
                     "status": "SUCCESS",
                     "attempts": 1,
                     "payload": {"loop_id": 789},
-                    "response": {"status_code": 200}
+                    "response": {"status_code": 200},
                 }
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_event(subscription_id=123, event_id=456)
-        
+
         assert result["data"]["type"] == "LOOP_CREATED"
         assert result["data"]["status"] == "SUCCESS"
         assert result["data"]["payload"]["loop_id"] == 789
@@ -250,18 +250,12 @@ class TestWebhookClientMethods:
         responses.add(
             responses.PATCH,
             "https://api-gateway.dotloop.com/public/v2/subscription/123",
-            json={
-                "data": {
-                    "id": 123,
-                    "name": "Test Webhook",
-                    "active": True
-                }
-            },
-            status=200
+            json={"data": {"id": 123, "name": "Test Webhook", "active": True}},
+            status=200,
         )
 
         result = self.client.activate_subscription(subscription_id=123)
-        
+
         assert result["data"]["active"] is True
 
     @responses.activate
@@ -270,18 +264,12 @@ class TestWebhookClientMethods:
         responses.add(
             responses.PATCH,
             "https://api-gateway.dotloop.com/public/v2/subscription/123",
-            json={
-                "data": {
-                    "id": 123,
-                    "name": "Test Webhook",
-                    "active": False
-                }
-            },
-            status=200
+            json={"data": {"id": 123, "name": "Test Webhook", "active": False}},
+            status=200,
         )
 
         result = self.client.deactivate_subscription(subscription_id=123)
-        
+
         assert result["data"]["active"] is False
 
     @responses.activate
@@ -294,15 +282,15 @@ class TestWebhookClientMethods:
                 "data": [
                     {"id": 1, "type": "LOOP_CREATED", "status": "SUCCESS"},
                     {"id": 2, "type": "DOCUMENT_UPLOADED", "status": "SUCCESS"},
-                    {"id": 3, "type": "LOOP_CREATED", "status": "FAILED"}
+                    {"id": 3, "type": "LOOP_CREATED", "status": "FAILED"},
                 ],
-                "meta": {"total": 3}
+                "meta": {"total": 3},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_subscription_summary(subscription_id=123)
-        
+
         assert result["subscription_id"] == 123
         assert result["total_events"] == 3
         assert result["successful_events"] == 2
@@ -322,23 +310,23 @@ class TestWebhookClientMethods:
                         "name": "Active Webhook",
                         "url": "https://app1.com/webhook",
                         "isActive": True,
-                        "events": ["LOOP_CREATED", "DOCUMENT_UPLOADED"]
+                        "events": ["LOOP_CREATED", "DOCUMENT_UPLOADED"],
                     },
                     {
                         "id": 2,
                         "name": "Inactive Webhook",
                         "url": "https://app2.com/webhook",
                         "isActive": False,
-                        "events": ["PARTICIPANT_ADDED"]
-                    }
+                        "events": ["PARTICIPANT_ADDED"],
+                    },
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_all_subscriptions_summary()
-        
+
         assert result["total_subscriptions"] == 2
         assert result["active_subscriptions"] == 1
         assert result["inactive_subscriptions"] == 1
@@ -352,11 +340,11 @@ class TestWebhookClientMethods:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/subscription/123",
             json={"message": "Subscription not found"},
-            status=404
+            status=404,
         )
 
         with pytest.raises(NotFoundError) as exc_info:
             self.client.get_subscription(subscription_id=123)
-        
+
         assert "Resource not found" in str(exc_info.value)
-        assert exc_info.value.status_code == 404 
+        assert exc_info.value.status_code == 404

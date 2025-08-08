@@ -1,6 +1,6 @@
 """Webhook client for the Dotloop API wrapper."""
 
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Set, Union
 
 from .base_client import BaseClient
 from .enums import WebhookEventType
@@ -295,20 +295,21 @@ class WebhookClient(BaseClient):
             ```
         """
         all_events = self.list_events(subscription_id)
-        
+
         # Filter for failed events (assuming status indicates failure)
         failed_events = [
-            event for event in all_events['data']
-            if event.get('status', '').upper() in ['FAILED', 'ERROR', 'TIMEOUT']
+            event
+            for event in all_events["data"]
+            if event.get("status", "").upper() in ["FAILED", "ERROR", "TIMEOUT"]
         ]
-        
+
         return {
-            'data': failed_events,
-            'meta': {
-                'total': len(failed_events),
-                'filtered_from': all_events['meta']['total'],
-                'subscription_id': subscription_id
-            }
+            "data": failed_events,
+            "meta": {
+                "total": len(failed_events),
+                "filtered_from": all_events["meta"]["total"],
+                "subscription_id": subscription_id,
+            },
         }
 
     def get_subscription_summary(self, subscription_id: int) -> Dict[str, Any]:
@@ -334,36 +335,40 @@ class WebhookClient(BaseClient):
             ```
         """
         events = self.list_events(subscription_id)
-        event_list = events['data']
-        
+        event_list = events["data"]
+
         total_events = len(event_list)
         successful_events = 0
         failed_events = 0
-        
-        event_types = {}
-        
+
+        event_types: Dict[str, int] = {}
+
         for event in event_list:
             # Count event types
-            event_type = event.get('type', 'UNKNOWN')
+            event_type = event.get("type", "UNKNOWN")
             event_types[event_type] = event_types.get(event_type, 0) + 1
-            
+
             # Count success/failure
-            status = event.get('status', '').upper()
-            if status in ['SUCCESS', 'DELIVERED', 'OK']:
+            status = event.get("status", "").upper()
+            if status in ["SUCCESS", "DELIVERED", "OK"]:
                 successful_events += 1
-            elif status in ['FAILED', 'ERROR', 'TIMEOUT']:
+            elif status in ["FAILED", "ERROR", "TIMEOUT"]:
                 failed_events += 1
-        
-        success_rate = (successful_events / total_events * 100) if total_events > 0 else 0
-        
+
+        success_rate = (
+            (successful_events / total_events * 100) if total_events > 0 else 0
+        )
+
         return {
-            'subscription_id': subscription_id,
-            'total_events': total_events,
-            'successful_events': successful_events,
-            'failed_events': failed_events,
-            'success_rate': success_rate,
-            'event_types': event_types,
-            'most_common_event': max(event_types.items(), key=lambda x: x[1])[0] if event_types else None
+            "subscription_id": subscription_id,
+            "total_events": total_events,
+            "successful_events": successful_events,
+            "failed_events": failed_events,
+            "success_rate": success_rate,
+            "event_types": event_types,
+            "most_common_event": (
+                max(event_types.items(), key=lambda x: x[1])[0] if event_types else None
+            ),
         }
 
     def get_all_subscriptions_summary(self) -> Dict[str, Any]:
@@ -384,35 +389,35 @@ class WebhookClient(BaseClient):
             ```
         """
         subscriptions = self.list_subscriptions()
-        subscription_list = subscriptions['data']
-        
+        subscription_list = subscriptions["data"]
+
         total_subscriptions = len(subscription_list)
         active_subscriptions = 0
         inactive_subscriptions = 0
-        
-        subscription_urls: set[str] = set()
-        event_types: set[str] = set()
-        
+
+        subscription_urls: Set[str] = set()
+        event_types: Set[str] = set()
+
         for subscription in subscription_list:
             # Count active/inactive
-            if subscription.get('active', False) or subscription.get('isActive', False):
+            if subscription.get("active", False) or subscription.get("isActive", False):
                 active_subscriptions += 1
             else:
                 inactive_subscriptions += 1
-            
+
             # Collect unique URLs and event types
-            if 'url' in subscription:
-                subscription_urls.add(subscription['url'])
-            
-            if 'events' in subscription:
-                for event in subscription['events']:
+            if "url" in subscription:
+                subscription_urls.add(subscription["url"])
+
+            if "events" in subscription:
+                for event in subscription["events"]:
                     event_types.add(event)
-        
+
         return {
-            'total_subscriptions': total_subscriptions,
-            'active_subscriptions': active_subscriptions,
-            'inactive_subscriptions': inactive_subscriptions,
-            'unique_urls': len(subscription_urls),
-            'unique_event_types': len(event_types),
-            'event_types': list(event_types)
-        } 
+            "total_subscriptions": total_subscriptions,
+            "active_subscriptions": active_subscriptions,
+            "inactive_subscriptions": inactive_subscriptions,
+            "unique_urls": len(subscription_urls),
+            "unique_event_types": len(event_types),
+            "event_types": list(event_types),
+        }

@@ -41,14 +41,14 @@ class TestAccountClientMethods:
                     "firstName": "John",
                     "lastName": "Doe",
                     "email": "john@example.com",
-                    "defaultProfileId": 42
+                    "defaultProfileId": 42,
                 }
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_account()
-        
+
         assert result["data"]["id"] == 1
         assert result["data"]["firstName"] == "John"
         assert result["data"]["lastName"] == "Doe"
@@ -61,12 +61,12 @@ class TestAccountClientMethods:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/account",
             json={"message": "Invalid token"},
-            status=401
+            status=401,
         )
 
         with pytest.raises(AuthenticationError) as exc_info:
             self.client.get_account()
-        
+
         assert "Authentication failed" in str(exc_info.value)
         assert exc_info.value.status_code == 401
 
@@ -77,10 +77,10 @@ class TestAccountClientMethods:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/account",
             json={"message": "Internal server error"},
-            status=500
+            status=500,
         )
 
         with pytest.raises(DotloopError) as exc_info:
             self.client.get_account()
-        
-        assert exc_info.value.status_code == 500 
+
+        assert exc_info.value.status_code == 500

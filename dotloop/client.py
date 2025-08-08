@@ -40,21 +40,21 @@ class DotloopClient:
         loops = client.loop.list_loops(profile_id=123)
         loop = client.loop_it.create_loop(...)
         contacts = client.contact.list_contacts()
-        
+
         # Loop management
         details = client.loop_detail.get_loop_details(profile_id=123, loop_id=456)
         folders = client.folder.list_folders(profile_id=123, loop_id=456)
         documents = client.document.list_documents(profile_id=123, loop_id=456)
         participants = client.participant.list_participants(profile_id=123, loop_id=456)
-        
+
         # Task and activity management
         tasks = client.task.list_task_lists(profile_id=123, loop_id=456)
         activity = client.activity.list_loop_activity(profile_id=123, loop_id=456)
         templates = client.template.list_loop_templates(profile_id=123)
-        
+
         # Webhook management
         webhooks = client.webhook.list_subscriptions()
-        
+
         # OAuth authentication (separate client)
         # auth_client = AuthClient(client_id="...", client_secret="...", redirect_uri="...")
         # auth_url = auth_client.get_authorization_url(scope=["account", "profile"])
@@ -62,10 +62,10 @@ class DotloopClient:
     """
 
     def __init__(
-        self, 
-        api_key: Optional[str] = None, 
+        self,
+        api_key: Optional[str] = None,
         base_url: Optional[str] = None,
-        timeout: int = 30
+        timeout: int = 30,
     ) -> None:
         """Initialize the Dotloop client.
 
@@ -102,9 +102,7 @@ class DotloopClient:
         """
         if self._account_client is None:
             self._account_client = AccountClient(
-                api_key=self._api_key, 
-                base_url=self._base_url,
-                timeout=self._timeout
+                api_key=self._api_key, base_url=self._base_url, timeout=self._timeout
             )
         return self._account_client
 
@@ -117,9 +115,7 @@ class DotloopClient:
         """
         if self._profile_client is None:
             self._profile_client = ProfileClient(
-                api_key=self._api_key, 
-                base_url=self._base_url,
-                timeout=self._timeout
+                api_key=self._api_key, base_url=self._base_url, timeout=self._timeout
             )
         return self._profile_client
 
@@ -132,9 +128,7 @@ class DotloopClient:
         """
         if self._loop_client is None:
             self._loop_client = LoopClient(
-                api_key=self._api_key, 
-                base_url=self._base_url,
-                timeout=self._timeout
+                api_key=self._api_key, base_url=self._base_url, timeout=self._timeout
             )
         return self._loop_client
 
@@ -147,9 +141,7 @@ class DotloopClient:
         """
         if self._loop_it_client is None:
             self._loop_it_client = LoopItClient(
-                api_key=self._api_key, 
-                base_url=self._base_url,
-                timeout=self._timeout
+                api_key=self._api_key, base_url=self._base_url, timeout=self._timeout
             )
         return self._loop_it_client
 
@@ -162,9 +154,7 @@ class DotloopClient:
         """
         if self._contact_client is None:
             self._contact_client = ContactClient(
-                api_key=self._api_key, 
-                base_url=self._base_url,
-                timeout=self._timeout
+                api_key=self._api_key, base_url=self._base_url, timeout=self._timeout
             )
         return self._contact_client
 
@@ -177,9 +167,7 @@ class DotloopClient:
         """
         if self._loop_detail_client is None:
             self._loop_detail_client = LoopDetailClient(
-                api_key=self._api_key, 
-                base_url=self._base_url,
-                timeout=self._timeout
+                api_key=self._api_key, base_url=self._base_url, timeout=self._timeout
             )
         return self._loop_detail_client
 
@@ -192,9 +180,7 @@ class DotloopClient:
         """
         if self._folder_client is None:
             self._folder_client = FolderClient(
-                api_key=self._api_key, 
-                base_url=self._base_url,
-                timeout=self._timeout
+                api_key=self._api_key, base_url=self._base_url, timeout=self._timeout
             )
         return self._folder_client
 
@@ -207,9 +193,7 @@ class DotloopClient:
         """
         if self._document_client is None:
             self._document_client = DocumentClient(
-                api_key=self._api_key, 
-                base_url=self._base_url,
-                timeout=self._timeout
+                api_key=self._api_key, base_url=self._base_url, timeout=self._timeout
             )
         return self._document_client
 
@@ -222,9 +206,7 @@ class DotloopClient:
         """
         if self._participant_client is None:
             self._participant_client = ParticipantClient(
-                api_key=self._api_key, 
-                base_url=self._base_url,
-                timeout=self._timeout
+                api_key=self._api_key, base_url=self._base_url, timeout=self._timeout
             )
         return self._participant_client
 
@@ -237,9 +219,7 @@ class DotloopClient:
         """
         if self._task_client is None:
             self._task_client = TaskClient(
-                api_key=self._api_key, 
-                base_url=self._base_url,
-                timeout=self._timeout
+                api_key=self._api_key, base_url=self._base_url, timeout=self._timeout
             )
         return self._task_client
 
@@ -252,9 +232,7 @@ class DotloopClient:
         """
         if self._activity_client is None:
             self._activity_client = ActivityClient(
-                api_key=self._api_key, 
-                base_url=self._base_url,
-                timeout=self._timeout
+                api_key=self._api_key, base_url=self._base_url, timeout=self._timeout
             )
         return self._activity_client
 
@@ -267,9 +245,7 @@ class DotloopClient:
         """
         if self._template_client is None:
             self._template_client = TemplateClient(
-                api_key=self._api_key, 
-                base_url=self._base_url,
-                timeout=self._timeout
+                api_key=self._api_key, base_url=self._base_url, timeout=self._timeout
             )
         return self._template_client
 
@@ -282,8 +258,6 @@ class DotloopClient:
         """
         if self._webhook_client is None:
             self._webhook_client = WebhookClient(
-                api_key=self._api_key, 
-                base_url=self._base_url,
-                timeout=self._timeout
+                api_key=self._api_key, base_url=self._base_url, timeout=self._timeout
             )
-        return self._webhook_client 
+        return self._webhook_client

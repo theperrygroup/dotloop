@@ -1,19 +1,20 @@
 """Tests for the BaseClient."""
 
+from unittest.mock import MagicMock, patch
+
 import pytest
 import responses
-from unittest.mock import patch, MagicMock
 
 from dotloop.base_client import BaseClient
 from dotloop.exceptions import (
-    AuthenticationError, 
-    AuthorizationError, 
-    ValidationError, 
-    NotFoundError, 
-    RateLimitError, 
-    ServerError, 
+    AuthenticationError,
+    AuthorizationError,
+    DotloopError,
+    NotFoundError,
+    RateLimitError,
     RedirectError,
-    DotloopError
+    ServerError,
+    ValidationError,
 )
 
 
@@ -55,12 +56,12 @@ class TestBaseClientErrorHandling:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/test",
             json={"message": "Unauthorized"},
-            status=401
+            status=401,
         )
 
         with pytest.raises(AuthenticationError) as exc_info:
             self.client.get("/test")
-        
+
         assert "Authentication failed" in str(exc_info.value)
         assert exc_info.value.status_code == 401
 
@@ -71,12 +72,12 @@ class TestBaseClientErrorHandling:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/test",
             json={"message": "Forbidden"},
-            status=403
+            status=403,
         )
 
         with pytest.raises(AuthorizationError) as exc_info:
             self.client.get("/test")
-        
+
         assert "Authorization failed" in str(exc_info.value)
         assert exc_info.value.status_code == 403
 
@@ -87,12 +88,12 @@ class TestBaseClientErrorHandling:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/test",
             json={"message": "Not found"},
-            status=404
+            status=404,
         )
 
         with pytest.raises(NotFoundError) as exc_info:
             self.client.get("/test")
-        
+
         assert "Resource not found" in str(exc_info.value)
         assert exc_info.value.status_code == 404
 
@@ -103,12 +104,12 @@ class TestBaseClientErrorHandling:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/test",
             json={"message": "Invalid input"},
-            status=400
+            status=400,
         )
 
         with pytest.raises(ValidationError) as exc_info:
             self.client.get("/test")
-        
+
         assert "Bad request" in str(exc_info.value)
         assert exc_info.value.status_code == 400
 
@@ -119,12 +120,12 @@ class TestBaseClientErrorHandling:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/test",
             json={"message": "Unprocessable entity"},
-            status=422
+            status=422,
         )
 
         with pytest.raises(DotloopError) as exc_info:
             self.client.get("/test")
-        
+
         assert "Unexpected error" in str(exc_info.value)
         assert exc_info.value.status_code == 422
 
@@ -135,12 +136,12 @@ class TestBaseClientErrorHandling:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/test",
             json={"message": "Rate limit exceeded"},
-            status=429
+            status=429,
         )
 
         with pytest.raises(RateLimitError) as exc_info:
             self.client.get("/test")
-        
+
         assert "Rate limit exceeded" in str(exc_info.value)
         assert exc_info.value.status_code == 429
 
@@ -151,12 +152,12 @@ class TestBaseClientErrorHandling:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/test",
             json={"message": "Internal server error"},
-            status=500
+            status=500,
         )
 
         with pytest.raises(ServerError) as exc_info:
             self.client.get("/test")
-        
+
         assert "Server error" in str(exc_info.value)
         assert exc_info.value.status_code == 500
 
@@ -167,12 +168,12 @@ class TestBaseClientErrorHandling:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/test",
             json={"message": "Moved permanently"},
-            status=301
+            status=301,
         )
 
         with pytest.raises(RedirectError) as exc_info:
             self.client.get("/test")
-        
+
         assert "Resource has been moved" in str(exc_info.value)
         assert exc_info.value.status_code == 301
 
@@ -183,12 +184,12 @@ class TestBaseClientErrorHandling:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/test",
             json={"message": "Unknown error"},
-            status=418  # I'm a teapot
+            status=418,  # I'm a teapot
         )
 
         with pytest.raises(DotloopError) as exc_info:
             self.client.get("/test")
-        
+
         assert "Unexpected error" in str(exc_info.value)
         assert exc_info.value.status_code == 418
 
@@ -199,12 +200,12 @@ class TestBaseClientErrorHandling:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/test",
             body="Plain text error",
-            status=500
+            status=500,
         )
 
         with pytest.raises(ServerError) as exc_info:
             self.client.get("/test")
-        
+
         assert "Server error" in str(exc_info.value)
         assert exc_info.value.status_code == 500
 
@@ -215,7 +216,7 @@ class TestBaseClientErrorHandling:
             responses.POST,
             "https://api-gateway.dotloop.com/public/v2/test",
             json={"data": {"id": 123}},
-            status=201
+            status=201,
         )
 
         result = self.client.post("/test", data={"name": "test"})
@@ -228,7 +229,7 @@ class TestBaseClientErrorHandling:
             responses.PATCH,
             "https://api-gateway.dotloop.com/public/v2/test/123",
             json={"data": {"id": 123, "updated": True}},
-            status=200
+            status=200,
         )
 
         result = self.client.patch("/test/123", data={"name": "updated"})
@@ -241,7 +242,7 @@ class TestBaseClientErrorHandling:
             responses.DELETE,
             "https://api-gateway.dotloop.com/public/v2/test/123",
             json={"message": "Deleted"},
-            status=200
+            status=200,
         )
 
         result = self.client.delete("/test/123")
@@ -254,7 +255,7 @@ class TestBaseClientErrorHandling:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/test",
             json={"data": []},
-            status=200
+            status=200,
         )
 
         result = self.client.get("/test", params={"page": 1, "size": 10})
@@ -268,4 +269,4 @@ class TestBaseClientErrorHandling:
     def test_build_url_without_leading_slash(self) -> None:
         """Test URL building without leading slash."""
         url = self.client._build_url("test/path")
-        assert url == "https://api-gateway.dotloop.com/public/v2/test/path" 
+        assert url == "https://api-gateway.dotloop.com/public/v2/test/path"

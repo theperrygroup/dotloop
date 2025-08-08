@@ -24,4 +24,4 @@ class AccountClient(BaseClient):
             print(f"Name: {account['data']['firstName']} {account['data']['lastName']}")
             ```
         """
-        return self.get("/account") 
+        return self.get("/account")

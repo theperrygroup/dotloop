@@ -84,4 +84,4 @@ class WebhookEventType(Enum):
     DOCUMENT_UPDATED = "document.updated"
     DOCUMENT_DELETED = "document.deleted"
     TASK_COMPLETED = "task.completed"
-    TASK_UPDATED = "task.updated" 
+    TASK_UPDATED = "task.updated"

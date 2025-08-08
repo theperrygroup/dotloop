@@ -26,10 +26,10 @@ class BaseClient:
     """Base client for Dotloop API endpoints."""
 
     def __init__(
-        self, 
-        api_key: Optional[str] = None, 
+        self,
+        api_key: Optional[str] = None,
         base_url: Optional[str] = None,
-        timeout: int = 30
+        timeout: int = 30,
     ) -> None:
         """Initialize the base client.
 
@@ -41,9 +41,11 @@ class BaseClient:
         self._api_key = api_key or os.getenv("DOTLOOP_API_KEY")
         self._base_url = base_url or "https://api-gateway.dotloop.com/public/v2"
         self._timeout = timeout
-        
+
         if not self._api_key:
-            raise AuthenticationError("API key is required. Set DOTLOOP_API_KEY environment variable or pass api_key parameter.")
+            raise AuthenticationError(
+                "API key is required. Set DOTLOOP_API_KEY environment variable or pass api_key parameter."
+            )
 
     @property
     def headers(self) -> Dict[str, str]:
@@ -98,56 +100,56 @@ class BaseClient:
                 f"Resource has been moved to: {location}",
                 status_code=response.status_code,
                 response_data=response_data,
-                location=location
+                location=location,
             )
         elif response.status_code == 400:
             raise ValidationError(
                 f"Bad request: {response_data.get('message', 'Invalid request parameters')}",
                 status_code=response.status_code,
-                response_data=response_data
+                response_data=response_data,
             )
         elif response.status_code == 401:
             raise AuthenticationError(
                 f"Authentication failed: {response_data.get('message', 'Invalid or expired token')}",
                 status_code=response.status_code,
-                response_data=response_data
+                response_data=response_data,
             )
         elif response.status_code == 403:
             raise AuthorizationError(
                 f"Authorization failed: {response_data.get('message', 'Insufficient permissions')}",
                 status_code=response.status_code,
-                response_data=response_data
+                response_data=response_data,
             )
         elif response.status_code == 404:
             raise NotFoundError(
                 f"Resource not found: {response_data.get('message', 'The requested resource was not found')}",
                 status_code=response.status_code,
-                response_data=response_data
+                response_data=response_data,
             )
         elif response.status_code == 429:
             raise RateLimitError(
                 f"Rate limit exceeded: {response_data.get('message', 'Too many requests')}",
                 status_code=response.status_code,
-                response_data=response_data
+                response_data=response_data,
             )
         elif response.status_code >= 500:
             raise ServerError(
                 f"Server error: {response_data.get('message', 'Internal server error')}",
                 status_code=response.status_code,
-                response_data=response_data
+                response_data=response_data,
             )
         else:
             raise DotloopError(
                 f"Unexpected error: {response_data.get('message', 'Unknown error occurred')}",
                 status_code=response.status_code,
-                response_data=response_data
+                response_data=response_data,
             )
 
     def get(
-        self, 
-        endpoint: str, 
+        self,
+        endpoint: str,
         params: Optional[Dict[str, Any]] = None,
-        headers: Optional[Dict[str, str]] = None
+        headers: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         """Make a GET request to the API.
 
@@ -169,21 +171,18 @@ class BaseClient:
 
         try:
             response = requests.get(
-                url,
-                params=params,
-                headers=request_headers,
-                timeout=self._timeout
+                url, params=params, headers=request_headers, timeout=self._timeout
             )
             return self._handle_response(response)
         except requests.RequestException as e:
             raise DotloopError(f"Request failed: {str(e)}")
 
     def post(
-        self, 
-        endpoint: str, 
+        self,
+        endpoint: str,
         data: Optional[Dict[str, Any]] = None,
         params: Optional[Dict[str, Any]] = None,
-        headers: Optional[Dict[str, str]] = None
+        headers: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         """Make a POST request to the API.
 
@@ -210,18 +209,18 @@ class BaseClient:
                 json=data,
                 params=params,
                 headers=request_headers,
-                timeout=self._timeout
+                timeout=self._timeout,
             )
             return self._handle_response(response)
         except requests.RequestException as e:
             raise DotloopError(f"Request failed: {str(e)}")
 
     def patch(
-        self, 
-        endpoint: str, 
+        self,
+        endpoint: str,
         data: Optional[Dict[str, Any]] = None,
         params: Optional[Dict[str, Any]] = None,
-        headers: Optional[Dict[str, str]] = None
+        headers: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         """Make a PATCH request to the API.
 
@@ -248,17 +247,17 @@ class BaseClient:
                 json=data,
                 params=params,
                 headers=request_headers,
-                timeout=self._timeout
+                timeout=self._timeout,
             )
             return self._handle_response(response)
         except requests.RequestException as e:
             raise DotloopError(f"Request failed: {str(e)}")
 
     def delete(
-        self, 
-        endpoint: str, 
+        self,
+        endpoint: str,
         params: Optional[Dict[str, Any]] = None,
-        headers: Optional[Dict[str, str]] = None
+        headers: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         """Make a DELETE request to the API.
 
@@ -280,11 +279,8 @@ class BaseClient:
 
         try:
             response = requests.delete(
-                url,
-                params=params,
-                headers=request_headers,
-                timeout=self._timeout
+                url, params=params, headers=request_headers, timeout=self._timeout
             )
             return self._handle_response(response)
         except requests.RequestException as e:
-            raise DotloopError(f"Request failed: {str(e)}") 
+            raise DotloopError(f"Request failed: {str(e)}")

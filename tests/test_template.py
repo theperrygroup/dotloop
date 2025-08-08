@@ -3,8 +3,8 @@
 import pytest
 import responses
 
-from dotloop.template import TemplateClient
 from dotloop.exceptions import AuthenticationError, DotloopError, NotFoundError
+from dotloop.template import TemplateClient
 
 
 class TestTemplateClientInit:
@@ -41,23 +41,23 @@ class TestTemplateClientMethods:
                         "name": "Purchase Offer Template",
                         "type": "PURCHASE",
                         "isDefault": True,
-                        "created": "2024-01-15T10:00:00Z"
+                        "created": "2024-01-15T10:00:00Z",
                     },
                     {
                         "id": 2,
                         "name": "Listing Agreement Template",
                         "type": "LISTING",
                         "isDefault": False,
-                        "created": "2024-01-14T09:00:00Z"
-                    }
+                        "created": "2024-01-14T09:00:00Z",
+                    },
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.list_loop_templates(profile_id=123)
-        
+
         assert len(result["data"]) == 2
         assert result["data"][0]["name"] == "Purchase Offer Template"
         assert result["data"][1]["name"] == "Listing Agreement Template"
@@ -75,14 +75,14 @@ class TestTemplateClientMethods:
                     "type": "PURCHASE",
                     "isDefault": True,
                     "created": "2024-01-15T10:00:00Z",
-                    "description": "Standard purchase offer template"
+                    "description": "Standard purchase offer template",
                 }
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_loop_template(profile_id=123, template_id=456)
-        
+
         assert result["data"]["name"] == "Purchase Offer Template"
         assert result["data"]["type"] == "PURCHASE"
         assert result["data"]["isDefault"] is True
@@ -99,31 +99,30 @@ class TestTemplateClientMethods:
                         "id": 1,
                         "name": "Purchase Template 1",
                         "type": "PURCHASE",
-                        "isDefault": True
+                        "isDefault": True,
                     },
                     {
                         "id": 2,
                         "name": "Listing Template 1",
                         "type": "LISTING",
-                        "isDefault": False
+                        "isDefault": False,
                     },
                     {
                         "id": 3,
                         "name": "Purchase Template 2",
                         "type": "PURCHASE",
-                        "isDefault": False
-                    }
+                        "isDefault": False,
+                    },
                 ],
-                "meta": {"total": 3}
+                "meta": {"total": 3},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_templates_by_type(
-            profile_id=123,
-            template_type="PURCHASE"
+            profile_id=123, template_type="PURCHASE"
         )
-        
+
         assert len(result["data"]) == 2
         for template in result["data"]:
             assert template["type"] == "PURCHASE"
@@ -140,28 +139,28 @@ class TestTemplateClientMethods:
                         "id": 1,
                         "name": "Default Purchase Template",
                         "type": "PURCHASE",
-                        "isDefault": True
+                        "isDefault": True,
                     },
                     {
                         "id": 2,
                         "name": "Custom Listing Template",
                         "type": "LISTING",
-                        "isDefault": False
+                        "isDefault": False,
                     },
                     {
                         "id": 3,
                         "name": "Default Listing Template",
                         "type": "LISTING",
-                        "isDefault": True
-                    }
+                        "isDefault": True,
+                    },
                 ],
-                "meta": {"total": 3}
+                "meta": {"total": 3},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_default_templates(profile_id=123)
-        
+
         assert len(result["data"]) == 2
         for template in result["data"]:
             assert template["isDefault"] is True
@@ -178,28 +177,28 @@ class TestTemplateClientMethods:
                         "id": 1,
                         "name": "Default Purchase Template",
                         "type": "PURCHASE",
-                        "isDefault": True
+                        "isDefault": True,
                     },
                     {
                         "id": 2,
                         "name": "Custom Listing Template",
                         "type": "LISTING",
-                        "isDefault": False
+                        "isDefault": False,
                     },
                     {
                         "id": 3,
                         "name": "Custom Purchase Template",
                         "type": "PURCHASE",
-                        "isDefault": False
-                    }
+                        "isDefault": False,
+                    },
                 ],
-                "meta": {"total": 3}
+                "meta": {"total": 3},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_custom_templates(profile_id=123)
-        
+
         assert len(result["data"]) == 2
         for template in result["data"]:
             assert template["isDefault"] is False
@@ -212,27 +211,18 @@ class TestTemplateClientMethods:
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop-template",
             json={
                 "data": [
-                    {
-                        "id": 1,
-                        "name": "Purchase Offer Template",
-                        "type": "PURCHASE"
-                    },
-                    {
-                        "id": 2,
-                        "name": "Listing Agreement Template",
-                        "type": "LISTING"
-                    }
+                    {"id": 1, "name": "Purchase Offer Template", "type": "PURCHASE"},
+                    {"id": 2, "name": "Listing Agreement Template", "type": "LISTING"},
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.find_template_by_name(
-            profile_id=123,
-            template_name="Purchase Offer Template"
+            profile_id=123, template_name="Purchase Offer Template"
         )
-        
+
         assert result is not None
         assert len(result["data"]) == 1
         assert result["data"][0]["name"] == "Purchase Offer Template"
@@ -246,22 +236,17 @@ class TestTemplateClientMethods:
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop-template",
             json={
                 "data": [
-                    {
-                        "id": 1,
-                        "name": "Purchase Offer Template",
-                        "type": "PURCHASE"
-                    }
+                    {"id": 1, "name": "Purchase Offer Template", "type": "PURCHASE"}
                 ],
-                "meta": {"total": 1}
+                "meta": {"total": 1},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.find_template_by_name(
-            profile_id=123,
-            template_name="Non-existent Template"
+            profile_id=123, template_name="Non-existent Template"
         )
-        
+
         assert len(result["data"]) == 0
 
     @responses.activate
@@ -276,34 +261,34 @@ class TestTemplateClientMethods:
                         "id": 1,
                         "name": "Default Purchase Template",
                         "type": "PURCHASE",
-                        "isDefault": True
+                        "isDefault": True,
                     },
                     {
                         "id": 2,
                         "name": "Custom Listing Template",
                         "type": "LISTING",
-                        "isDefault": False
+                        "isDefault": False,
                     },
                     {
                         "id": 3,
                         "name": "Default Listing Template",
                         "type": "LISTING",
-                        "isDefault": True
+                        "isDefault": True,
                     },
                     {
                         "id": 4,
                         "name": "Custom Purchase Template",
                         "type": "PURCHASE",
-                        "isDefault": False
-                    }
+                        "isDefault": False,
+                    },
                 ],
-                "meta": {"total": 4}
+                "meta": {"total": 4},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_template_summary(profile_id=123)
-        
+
         assert result["total_templates"] == 4
         assert result["default_templates"] == 2
         assert result["custom_templates"] == 2
@@ -317,11 +302,11 @@ class TestTemplateClientMethods:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop-template/999",
             json={"message": "Template not found"},
-            status=404
+            status=404,
         )
 
         with pytest.raises(NotFoundError) as exc_info:
             self.client.get_loop_template(profile_id=123, template_id=999)
-        
+
         assert "Resource not found" in str(exc_info.value)
-        assert exc_info.value.status_code == 404 
+        assert exc_info.value.status_code == 404

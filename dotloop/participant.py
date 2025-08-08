@@ -33,10 +33,7 @@ class ParticipantClient(BaseClient):
         return self.get(f"/profile/{profile_id}/loop/{loop_id}/participant")
 
     def get_participant(
-        self, 
-        profile_id: int, 
-        loop_id: int, 
-        participant_id: int
+        self, profile_id: int, loop_id: int, participant_id: int
     ) -> Dict[str, Any]:
         """Retrieve an individual participant by ID.
 
@@ -55,14 +52,16 @@ class ParticipantClient(BaseClient):
         Example:
             ```python
             participant = client.participant.get_participant(
-                profile_id=123, 
-                loop_id=456, 
+                profile_id=123,
+                loop_id=456,
                 participant_id=789
             )
             print(f"Participant: {participant['data']['fullName']}")
             ```
         """
-        return self.get(f"/profile/{profile_id}/loop/{loop_id}/participant/{participant_id}")
+        return self.get(
+            f"/profile/{profile_id}/loop/{loop_id}/participant/{participant_id}"
+        )
 
     def add_participant(
         self,
@@ -220,13 +219,13 @@ class ParticipantClient(BaseClient):
         if country is not None:
             data["country"] = country
 
-        return self.patch(f"/profile/{profile_id}/loop/{loop_id}/participant/{participant_id}", data=data)
+        return self.patch(
+            f"/profile/{profile_id}/loop/{loop_id}/participant/{participant_id}",
+            data=data,
+        )
 
     def remove_participant(
-        self, 
-        profile_id: int, 
-        loop_id: int, 
-        participant_id: int
+        self, profile_id: int, loop_id: int, participant_id: int
     ) -> Dict[str, Any]:
         """Remove a participant from a loop.
 
@@ -251,7 +250,9 @@ class ParticipantClient(BaseClient):
             )
             ```
         """
-        return self.delete(f"/profile/{profile_id}/loop/{loop_id}/participant/{participant_id}")
+        return self.delete(
+            f"/profile/{profile_id}/loop/{loop_id}/participant/{participant_id}"
+        )
 
     def add_buyer(
         self,
@@ -390,4 +391,4 @@ class ParticipantClient(BaseClient):
             role=role,
             phone=phone,
             company=company,
-        ) 
+        )

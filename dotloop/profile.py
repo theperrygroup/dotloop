@@ -178,4 +178,4 @@ class ProfileClient(BaseClient):
         if country is not None:
             data["country"] = country
 
-        return self.patch(f"/profile/{profile_id}", data=data) 
+        return self.patch(f"/profile/{profile_id}", data=data)

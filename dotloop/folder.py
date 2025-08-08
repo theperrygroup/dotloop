@@ -31,7 +31,9 @@ class FolderClient(BaseClient):
         """
         return self.get(f"/profile/{profile_id}/loop/{loop_id}/folder")
 
-    def get_folder(self, profile_id: int, loop_id: int, folder_id: int) -> Dict[str, Any]:
+    def get_folder(
+        self, profile_id: int, loop_id: int, folder_id: int
+    ) -> Dict[str, Any]:
         """Retrieve an individual folder by ID.
 
         Args:
@@ -49,8 +51,8 @@ class FolderClient(BaseClient):
         Example:
             ```python
             folder = client.folder.get_folder(
-                profile_id=123, 
-                loop_id=456, 
+                profile_id=123,
+                loop_id=456,
                 folder_id=789
             )
             print(f"Folder: {folder['data']['name']}")
@@ -125,4 +127,6 @@ class FolderClient(BaseClient):
             ```
         """
         data: Dict[str, Any] = {"name": name}
-        return self.patch(f"/profile/{profile_id}/loop/{loop_id}/folder/{folder_id}", data=data) 
+        return self.patch(
+            f"/profile/{profile_id}/loop/{loop_id}/folder/{folder_id}", data=data
+        )

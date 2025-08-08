@@ -42,7 +42,7 @@ class TestActivityClientMethods:
                         "description": "Document uploaded: Purchase Agreement",
                         "createdDate": "2024-01-15T10:00:00Z",
                         "userId": 789,
-                        "userName": "John Agent"
+                        "userName": "John Agent",
                     },
                     {
                         "id": 2,
@@ -50,16 +50,16 @@ class TestActivityClientMethods:
                         "description": "Participant added: Jane Buyer",
                         "createdDate": "2024-01-15T09:00:00Z",
                         "userId": 790,
-                        "userName": "Sarah Agent"
-                    }
+                        "userName": "Sarah Agent",
+                    },
                 ],
-                "meta": {"total": 2}
+                "meta": {"total": 2},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.list_loop_activity(profile_id=123, loop_id=456)
-        
+
         assert len(result["data"]) == 2
         assert result["data"][0]["type"] == "DOCUMENT_UPLOADED"
         assert result["data"][1]["type"] == "PARTICIPANT_ADDED"
@@ -76,21 +76,18 @@ class TestActivityClientMethods:
                         "id": 1,
                         "type": "DOCUMENT_UPLOADED",
                         "description": "Recent document upload",
-                        "createdDate": "2024-01-15T10:00:00Z"
+                        "createdDate": "2024-01-15T10:00:00Z",
                     }
                 ],
-                "meta": {"total": 1}
+                "meta": {"total": 1},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.list_loop_activity(
-            profile_id=123,
-            loop_id=456,
-            batch_number=1,
-            batch_size=10
+            profile_id=123, loop_id=456, batch_number=1, batch_size=10
         )
-        
+
         assert len(result["data"]) == 1
 
     @responses.activate
@@ -104,31 +101,29 @@ class TestActivityClientMethods:
                     {
                         "id": 1,
                         "type": "DOCUMENT_UPLOADED",
-                        "createdDate": "2024-01-15T10:00:00Z"
+                        "createdDate": "2024-01-15T10:00:00Z",
                     },
                     {
                         "id": 2,
                         "type": "PARTICIPANT_ADDED",
-                        "createdDate": "2024-01-15T09:00:00Z"
+                        "createdDate": "2024-01-15T09:00:00Z",
                     },
                     {
                         "id": 3,
                         "type": "TASK_COMPLETED",
-                        "createdDate": "2024-01-15T08:00:00Z"
-                    }
+                        "createdDate": "2024-01-15T08:00:00Z",
+                    },
                 ],
-                "meta": {"total": 3}
+                "meta": {"total": 3},
             },
-            status=200
+            status=200,
         )
 
-        result = self.client.get_recent_activity(
-            profile_id=123,
-            loop_id=456,
-            limit=2
-        )
-        
-        assert len(result["data"]) == 3  # get_recent_activity returns all activities from list_loop_activity
+        result = self.client.get_recent_activity(profile_id=123, loop_id=456, limit=2)
+
+        assert (
+            len(result["data"]) == 3
+        )  # get_recent_activity returns all activities from list_loop_activity
 
     @responses.activate
     def test_get_activity_by_type_success(self) -> None:
@@ -141,30 +136,28 @@ class TestActivityClientMethods:
                     {
                         "id": 1,
                         "type": "DOCUMENT_UPLOADED",
-                        "description": "Document 1 uploaded"
+                        "description": "Document 1 uploaded",
                     },
                     {
                         "id": 2,
                         "type": "PARTICIPANT_ADDED",
-                        "description": "Participant added"
+                        "description": "Participant added",
                     },
                     {
                         "id": 3,
                         "type": "DOCUMENT_UPLOADED",
-                        "description": "Document 2 uploaded"
-                    }
+                        "description": "Document 2 uploaded",
+                    },
                 ],
-                "meta": {"total": 3}
+                "meta": {"total": 3},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_activity_by_type(
-            profile_id=123,
-            loop_id=456,
-            activity_type="DOCUMENT_UPLOADED"
+            profile_id=123, loop_id=456, activity_type="DOCUMENT_UPLOADED"
         )
-        
+
         assert len(result["data"]) == 2
         for activity in result["data"]:
             assert activity["type"] == "DOCUMENT_UPLOADED"
@@ -180,30 +173,28 @@ class TestActivityClientMethods:
                     {
                         "id": 1,
                         "createdBy": {"name": "John Agent"},
-                        "description": "Activity 1"
+                        "description": "Activity 1",
                     },
                     {
                         "id": 2,
                         "createdBy": {"name": "Jane Agent"},
-                        "description": "Activity 2"
+                        "description": "Activity 2",
                     },
                     {
                         "id": 3,
                         "createdBy": {"name": "John Agent"},
-                        "description": "Activity 3"
-                    }
+                        "description": "Activity 3",
+                    },
                 ],
-                "meta": {"total": 3}
+                "meta": {"total": 3},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_activity_by_user(
-            profile_id=123,
-            loop_id=456,
-            user_name="John Agent"
+            profile_id=123, loop_id=456, user_name="John Agent"
         )
-        
+
         assert len(result["data"]) == 2
         for activity in result["data"]:
             assert activity["createdBy"]["name"] == "John Agent"
@@ -219,31 +210,31 @@ class TestActivityClientMethods:
                     {
                         "id": 1,
                         "type": "DOCUMENT_UPLOADED",
-                        "createdBy": {"name": "John Agent"}
+                        "createdBy": {"name": "John Agent"},
                     },
                     {
                         "id": 2,
                         "type": "PARTICIPANT_ADDED",
-                        "createdBy": {"name": "Jane Agent"}
+                        "createdBy": {"name": "Jane Agent"},
                     },
                     {
                         "id": 3,
                         "type": "DOCUMENT_UPLOADED",
-                        "createdBy": {"name": "John Agent"}
+                        "createdBy": {"name": "John Agent"},
                     },
                     {
                         "id": 4,
                         "type": "TASK_COMPLETED",
-                        "createdBy": {"name": "Bob Agent"}
-                    }
+                        "createdBy": {"name": "Bob Agent"},
+                    },
                 ],
-                "meta": {"total": 4}
+                "meta": {"total": 4},
             },
-            status=200
+            status=200,
         )
 
         result = self.client.get_activity_summary(profile_id=123, loop_id=456)
-        
+
         assert result["total_activities"] == 4
         assert result["unique_users"] == 3
         assert result["most_active_user"] == "John Agent"
@@ -257,15 +248,12 @@ class TestActivityClientMethods:
         responses.add(
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/activity",
-            json={
-                "data": [],
-                "meta": {"total": 0}
-            },
-            status=200
+            json={"data": [], "meta": {"total": 0}},
+            status=200,
         )
 
         result = self.client.get_activity_summary(profile_id=123, loop_id=456)
-        
+
         assert result["total_activities"] == 0
         assert result["unique_users"] == 0
         assert result["most_active_user"] == "None"
@@ -278,11 +266,11 @@ class TestActivityClientMethods:
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/999/activity",
             json={"message": "Loop not found"},
-            status=404
+            status=404,
         )
 
         with pytest.raises(NotFoundError) as exc_info:
             self.client.list_loop_activity(profile_id=123, loop_id=999)
-        
+
         assert "Resource not found" in str(exc_info.value)
-        assert exc_info.value.status_code == 404 
+        assert exc_info.value.status_code == 404

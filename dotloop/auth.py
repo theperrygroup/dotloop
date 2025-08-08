@@ -10,13 +10,13 @@ class AuthClient(BaseClient):
     """Client for OAuth authentication endpoints."""
 
     def __init__(
-        self, 
+        self,
         client_id: str,
         client_secret: str,
         redirect_uri: str,
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
-        timeout: int = 30
+        timeout: int = 30,
     ) -> None:
         """Initialize the AuthClient with OAuth credentials.
 
@@ -32,17 +32,17 @@ class AuthClient(BaseClient):
         self._client_id = client_id
         self._client_secret = client_secret
         self._redirect_uri = redirect_uri
-        
+
         # OAuth uses a different base URL
         if base_url is None:
             self._oauth_base_url = "https://auth.dotloop.com"
         else:
-            self._oauth_base_url = base_url.replace("api-gateway.dotloop.com", "auth.dotloop.com")
+            self._oauth_base_url = base_url.replace(
+                "api-gateway.dotloop.com", "auth.dotloop.com"
+            )
 
     def get_authorization_url(
-        self,
-        scope: Optional[List[str]] = None,
-        state: Optional[str] = None
+        self, scope: Optional[List[str]] = None, state: Optional[str] = None
     ) -> str:
         """Generate OAuth authorization URL.
 
@@ -60,7 +60,7 @@ class AuthClient(BaseClient):
                 client_secret="your_client_secret",
                 redirect_uri="https://yourapp.com/callback"
             )
-            
+
             auth_url = auth_client.get_authorization_url(
                 scope=["account", "profile", "loop"],
                 state="random_state_string"
@@ -83,9 +83,7 @@ class AuthClient(BaseClient):
         return f"{self._oauth_base_url}/oauth/authorize?{query_string}"
 
     def exchange_code_for_token(
-        self,
-        authorization_code: str,
-        grant_type: str = "authorization_code"
+        self, authorization_code: str, grant_type: str = "authorization_code"
     ) -> Dict[str, Any]:
         """Exchange authorization code for access token.
 
@@ -106,7 +104,7 @@ class AuthClient(BaseClient):
             tokens = auth_client.exchange_code_for_token(
                 authorization_code="received_auth_code"
             )
-            
+
             access_token = tokens['access_token']
             refresh_token = tokens['refresh_token']
             expires_in = tokens['expires_in']
@@ -121,8 +119,9 @@ class AuthClient(BaseClient):
         }
 
         # Use OAuth base URL for token endpoint
-        import requests
         from urllib.parse import urljoin
+
+        import requests
 
         url = urljoin(self._oauth_base_url, "/oauth/token")
         headers = {
@@ -132,14 +131,12 @@ class AuthClient(BaseClient):
 
         try:
             response = requests.post(
-                url,
-                data=data,
-                headers=headers,
-                timeout=self._timeout
+                url, data=data, headers=headers, timeout=self._timeout
             )
             return self._handle_response(response)
         except requests.RequestException as e:
             from .exceptions import DotloopError
+
             raise DotloopError(f"Token exchange failed: {str(e)}")
 
     def refresh_access_token(self, refresh_token: str) -> Dict[str, Any]:
@@ -160,7 +157,7 @@ class AuthClient(BaseClient):
             new_tokens = auth_client.refresh_access_token(
                 refresh_token="your_refresh_token"
             )
-            
+
             new_access_token = new_tokens['access_token']
             new_refresh_token = new_tokens['refresh_token']
             ```
@@ -173,8 +170,9 @@ class AuthClient(BaseClient):
         }
 
         # Use OAuth base URL for token endpoint
-        import requests
         from urllib.parse import urljoin
+
+        import requests
 
         url = urljoin(self._oauth_base_url, "/oauth/token")
         headers = {
@@ -184,20 +182,16 @@ class AuthClient(BaseClient):
 
         try:
             response = requests.post(
-                url,
-                data=data,
-                headers=headers,
-                timeout=self._timeout
+                url, data=data, headers=headers, timeout=self._timeout
             )
             return self._handle_response(response)
         except requests.RequestException as e:
             from .exceptions import DotloopError
+
             raise DotloopError(f"Token refresh failed: {str(e)}")
 
     def revoke_token(
-        self,
-        token: str,
-        token_type_hint: str = "access_token"
+        self, token: str, token_type_hint: str = "access_token"
     ) -> Dict[str, Any]:
         """Revoke an access or refresh token.
 
@@ -218,7 +212,7 @@ class AuthClient(BaseClient):
                 token="access_token_to_revoke",
                 token_type_hint="access_token"
             )
-            
+
             # Revoke refresh token
             result = auth_client.revoke_token(
                 token="refresh_token_to_revoke",
@@ -234,8 +228,9 @@ class AuthClient(BaseClient):
         }
 
         # Use OAuth base URL for revoke endpoint
-        import requests
         from urllib.parse import urljoin
+
+        import requests
 
         url = urljoin(self._oauth_base_url, "/oauth/token/revoke")
         headers = {
@@ -245,14 +240,12 @@ class AuthClient(BaseClient):
 
         try:
             response = requests.post(
-                url,
-                data=data,
-                headers=headers,
-                timeout=self._timeout
+                url, data=data, headers=headers, timeout=self._timeout
             )
             return self._handle_response(response)
         except requests.RequestException as e:
             from .exceptions import DotloopError
+
             raise DotloopError(f"Token revocation failed: {str(e)}")
 
     def validate_token(self, access_token: str) -> Dict[str, Any]:
@@ -271,7 +264,7 @@ class AuthClient(BaseClient):
         Example:
             ```python
             validation = auth_client.validate_token("access_token_to_validate")
-            
+
             if validation['valid']:
                 print("Token is valid")
                 print(f"Expires in: {validation['expires_in']} seconds")
@@ -281,27 +274,17 @@ class AuthClient(BaseClient):
         """
         # Create a temporary client with the token to test
         from .account import AccountClient
-        
+
         try:
             test_client = AccountClient(api_key=access_token, base_url=self._base_url)
             account_info = test_client.get_account()
-            
-            return {
-                'valid': True,
-                'account_info': account_info,
-                'token': access_token
-            }
+
+            return {"valid": True, "account_info": account_info, "token": access_token}
         except Exception as e:
-            return {
-                'valid': False,
-                'error': str(e),
-                'token': access_token
-            }
+            return {"valid": False, "error": str(e), "token": access_token}
 
     def get_oauth_flow_helper(
-        self,
-        scope: Optional[List[str]] = None,
-        state: Optional[str] = None
+        self, scope: Optional[List[str]] = None, state: Optional[str] = None
     ) -> Dict[str, Any]:
         """Get a complete OAuth flow helper with URLs and instructions.
 
@@ -318,7 +301,7 @@ class AuthClient(BaseClient):
                 scope=["account", "profile", "loop"],
                 state="csrf_protection_string"
             )
-            
+
             print("OAuth Flow Instructions:")
             print(f"1. Visit: {oauth_flow['authorization_url']}")
             print("2. User authorizes your application")
@@ -327,14 +310,14 @@ class AuthClient(BaseClient):
             ```
         """
         auth_url = self.get_authorization_url(scope=scope, state=state)
-        
+
         return {
-            'authorization_url': auth_url,
-            'redirect_uri': self._redirect_uri,
-            'client_id': self._client_id,
-            'scope': scope or [],
-            'state': state,
-            'instructions': [
+            "authorization_url": auth_url,
+            "redirect_uri": self._redirect_uri,
+            "client_id": self._client_id,
+            "scope": scope or [],
+            "state": state,
+            "instructions": [
                 "1. Direct user to the authorization_url",
                 "2. User authorizes your application",
                 "3. User is redirected to redirect_uri with authorization code",
@@ -342,6 +325,6 @@ class AuthClient(BaseClient):
                 "5. Call exchange_code_for_token() with the authorization code",
                 "6. Store the returned access_token and refresh_token",
                 "7. Use access_token for API calls",
-                "8. Use refresh_token to get new access_token when needed"
-            ]
-        } 
+                "8. Use refresh_token to get new access_token when needed",
+            ],
+        }

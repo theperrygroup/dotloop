@@ -26,14 +26,14 @@ class LoopDetailClient(BaseClient):
         Example:
             ```python
             details = client.loop_detail.get_loop_details(
-                profile_id=123, 
+                profile_id=123,
                 loop_id=456
             )
-            
+
             # Access property information
             property_info = details['data']['Property Address']
             print(f"Address: {property_info['Street Number']} {property_info['Street Name']}")
-            
+
             # Access financial information
             financials = details['data']['Financials']
             print(f"Sale Price: ${financials['Purchase/Sale Price']}")
@@ -42,10 +42,7 @@ class LoopDetailClient(BaseClient):
         return self.get(f"/profile/{profile_id}/loop/{loop_id}/detail")
 
     def update_loop_details(
-        self, 
-        profile_id: int, 
-        loop_id: int, 
-        details: Dict[str, Any]
+        self, profile_id: int, loop_id: int, details: Dict[str, Any]
     ) -> Dict[str, Any]:
         """Update loop details by ID.
 
@@ -220,9 +217,13 @@ class LoopDetailClient(BaseClient):
         if sale_commission_rate is not None:
             financials["Sale Commission Rate"] = sale_commission_rate
         if sale_commission_split_buy_percent is not None:
-            financials["Sale Commission Split % - Buy Side"] = sale_commission_split_buy_percent
+            financials["Sale Commission Split % - Buy Side"] = (
+                sale_commission_split_buy_percent
+            )
         if sale_commission_split_sell_percent is not None:
-            financials["Sale Commission Split % - Sell Side"] = sale_commission_split_sell_percent
+            financials["Sale Commission Split % - Sell Side"] = (
+                sale_commission_split_sell_percent
+            )
         if sale_commission_total is not None:
             financials["Sale Commission Total"] = sale_commission_total
         if earnest_money_amount is not None:
@@ -230,9 +231,13 @@ class LoopDetailClient(BaseClient):
         if earnest_money_held_by is not None:
             financials["Earnest Money Held By"] = earnest_money_held_by
         if sale_commission_split_buy_dollar is not None:
-            financials["Sale Commission Split $ - Buy Side"] = sale_commission_split_buy_dollar
+            financials["Sale Commission Split $ - Buy Side"] = (
+                sale_commission_split_buy_dollar
+            )
         if sale_commission_split_sell_dollar is not None:
-            financials["Sale Commission Split $ - Sell Side"] = sale_commission_split_sell_dollar
+            financials["Sale Commission Split $ - Sell Side"] = (
+                sale_commission_split_sell_dollar
+            )
 
         details = {"Financials": financials}
         return self.update_loop_details(profile_id, loop_id, details)
@@ -300,4 +305,4 @@ class LoopDetailClient(BaseClient):
         if offer_dates:
             details["Offer Dates"] = offer_dates
 
-        return self.update_loop_details(profile_id, loop_id, details) 
+        return self.update_loop_details(profile_id, loop_id, details)
