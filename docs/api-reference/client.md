@@ -56,14 +56,14 @@ The `DotloopClient` provides access to the following specialized clients:
 ### Loop Management
 - **[`client.loop`](loop.md)** - Loop (transaction) creation and management
 - **[`client.loop_it`](loop-it.md)** - Simplified loop creation with templates
-- **[`client.loop_detail`](loop-detail.md)** - Detailed loop information and updates
+- **[`client.loop_detail`](../api-reference/loop.md)** - Detailed loop information and updates
 
 ### Contact Management
 - **[`client.contact`](contact.md)** - Contact creation, listing, and management
 
 ### Document & File Management
 - **[`client.document`](document.md)** - Document upload, download, and management
-- **[`client.folder`](folder.md)** - Folder creation and organization
+- **[`client.folder`](../api-reference/document.md)** - Folder creation and organization
 
 ### Participant Management
 - **[`client.participant`](participant.md)** - Loop participant management

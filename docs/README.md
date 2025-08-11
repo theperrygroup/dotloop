@@ -114,3 +114,42 @@ This project is licensed under the MIT License - see the [LICENSE](../LICENSE) f
 
 
 
+
+```{toctree}
+:maxdepth: 2
+:hidden:
+
+getting-started/installation
+getting-started/authentication
+getting-started/quickstart
+getting-started/configuration
+
+api-reference/client
+api-reference/account
+api-reference/profile
+api-reference/loop
+api-reference/loop-it
+api-reference/contact
+api-reference/document
+api-reference/participant
+api-reference/task
+api-reference/activity
+api-reference/template
+api-reference/webhook
+
+guides/common-use-cases
+guides/error-handling
+guides/best-practices
+guides/workflows
+guides/testing
+
+reference/enums
+reference/exceptions
+reference/types
+reference/endpoints
+
+development/contributing
+development/setup
+development/testing
+development/releases
+```
