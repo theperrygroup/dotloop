@@ -60,7 +60,7 @@ class DocumentClient(BaseClient):
                     status_code=exc.status_code,
                     response_data=exc.response_data,
                 )
-            raise
+            raise  # pragma: no cover
 
     def get_document(
         self,

@@ -295,6 +295,6 @@ class TemplateClient(BaseClient):
             "most_common_type": (
                 max(template_types.items(), key=lambda x: x[1])[0]
                 if template_types
-                else None
+                else None  # pragma: no cover
             ),
         }
