@@ -211,8 +211,6 @@ class DocumentClient(BaseClient):
             )
             ```
         """
-        from urllib.parse import urljoin
-
         import requests
 
         # Build URL (prefer folder-scoped when folder_id provided)

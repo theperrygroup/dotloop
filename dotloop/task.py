@@ -1,6 +1,6 @@
 """Task client for the Dotloop API wrapper."""
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
 from .base_client import BaseClient
 
