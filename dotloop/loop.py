@@ -1,9 +1,9 @@
 """Loop client for the Dotloop API wrapper."""
 
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, Optional, Union
 
 from .base_client import BaseClient
-from .enums import LoopSortCategory, LoopStatus, SortDirection, TransactionType
+from .enums import LoopStatus, TransactionType
 
 
 class LoopClient(BaseClient):

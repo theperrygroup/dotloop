@@ -165,6 +165,7 @@ class TestWebhookClientMethods:
             name="Updated Webhook",
             url="https://updated.com/webhook",
             active=False,
+            events=[WebhookEventType.LOOP_CREATED],
         )
 
         assert result["data"]["name"] == "Updated Webhook"
