@@ -191,13 +191,14 @@ class AuthClient(BaseClient):
             raise DotloopError(f"Token refresh failed: {str(e)}")
 
     def revoke_token(
-        self, token: str, token_type_hint: str = "access_token"
+        self, token: str, token_type_hint: Optional[str] = None
     ) -> Dict[str, Any]:
         """Revoke an access or refresh token.
 
         Args:
-            token: Token to revoke (access_token or refresh_token)
-            token_type_hint: Hint about token type ("access_token" or "refresh_token")
+            token: Token to revoke
+            token_type_hint: Hint about token type ("access_token" or "refresh_token").
+                Defaults to "access_token" if not provided.
 
         Returns:
             Dictionary containing revocation confirmation
@@ -209,20 +210,21 @@ class AuthClient(BaseClient):
             ```python
             # Revoke access token
             result = auth_client.revoke_token(
-                token="access_token_to_revoke",
-                token_type_hint="access_token"
+                token="token_to_revoke",
+                token_type_hint="access_token",
             )
 
             # Revoke refresh token
             result = auth_client.revoke_token(
                 token="refresh_token_to_revoke",
-                token_type_hint="refresh_token"
+                token_type_hint="refresh_token",
             )
             ```
         """
+        hint: str = token_type_hint or "access_token"
         data = {
             "token": token,
-            "token_type_hint": token_type_hint,
+            "token_type_hint": hint,
             "client_id": self._client_id,
             "client_secret": self._client_secret,
         }
