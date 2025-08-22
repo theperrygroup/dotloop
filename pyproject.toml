@@ -7,7 +7,7 @@ name = "dotloop"
 version = "1.2.0"
 description = "Python wrapper for Dotloop API - Real estate transaction management and document handling"
 readme = "README.md"
-license = "MIT"
+license = { file = "LICENSE" }
 authors = [
     {name = "The Perry Group", email = "dev@theperry.group"}
 ]
