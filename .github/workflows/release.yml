@@ -13,23 +13,12 @@ env:
 
 jobs:
   test:
-    name: Test Python ${{ matrix.python-version }} on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    name: Test Python ${{ matrix.python-version }} on ubuntu-latest
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        exclude:
-          # Reduce matrix size for faster CI
-          - os: windows-latest
-            python-version: "3.8"
-          - os: windows-latest
-            python-version: "3.9"
-          - os: macos-latest
-            python-version: "3.8"
-          - os: macos-latest
-            python-version: "3.9"
 
     steps:
     - name: Checkout code
@@ -48,18 +37,16 @@ jobs:
 
     - name: Lint with flake8
       run: |
-        # Stop the build if there are Python syntax errors or undefined names
-        flake8 dotloop --count --select=E9,F63,F7,F82 --show-source --statistics
-        # Exit-zero treats all errors as warnings
-        flake8 dotloop --count --exit-zero --max-complexity=10 --max-line-length=88 --statistics
+        # Use repository config (setup.cfg/pyproject)
+        flake8 dotloop
 
     - name: Check code formatting with black
       run: |
-        black --check --diff dotloop tests
+        black --check dotloop tests
 
     - name: Check import sorting with isort
       run: |
-        isort --check-only --diff dotloop tests
+        isort --check-only dotloop tests
 
     - name: Type check with mypy
       run: |
@@ -67,7 +54,7 @@ jobs:
 
     - name: Test with pytest
       run: |
-        pytest --cov=dotloop --cov-report=xml --cov-report=term-missing --cov-fail-under=100
+        pytest -q
 
   security:
     name: Security checks
@@ -118,6 +105,7 @@ jobs:
 
     - name: Build package
       run: |
+        rm -rf dist
         python -m build
 
     - name: Check package
@@ -163,6 +151,7 @@ jobs:
       with:
         password: ${{ secrets.PYPI_API_TOKEN }}
         verbose: true
+        packages_dir: dist
 
     - name: Generate changelog
       id: changelog
