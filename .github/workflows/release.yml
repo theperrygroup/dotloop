@@ -69,15 +69,6 @@ jobs:
       run: |
         pytest --cov=dotloop --cov-report=xml --cov-report=term-missing --cov-fail-under=100
 
-    - name: Upload coverage to Codecov
-      if: matrix.python-version == env.PYTHON_DEFAULT_VERSION && matrix.os == 'ubuntu-latest'
-      uses: codecov/codecov-action@v3
-      with:
-        file: ./coverage.xml
-        flags: unittests
-        name: codecov-umbrella
-        fail_ci_if_error: false
-
   security:
     name: Security checks
     runs-on: ubuntu-latest
