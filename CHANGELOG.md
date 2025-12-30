@@ -14,8 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `WebhookClient.ensure_subscription()` (create/update/noop + optional `dry_run`)
   - `WebhookClient.ensure_default_subscriptions()` (derive PROFILE/USER targets from account and subscribe to all valid events)
 
+### Changed
+- Minimum supported Python version is now 3.9 (Python 3.8 is no longer supported).
+
 ### Fixed
-- Packaging: use a PEP 621-compliant `project.license` table for setuptools compatibility.
 - CI: format/sort imports to satisfy black/isort checks.
 - Release workflow: fix GitHub release creation and attach a zipped `dist/` artifact.
 
