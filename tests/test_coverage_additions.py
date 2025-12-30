@@ -283,11 +283,9 @@ def test_webhook_update_and_failed_events() -> None:
     )
     client.update_subscription(
         10,
-        name="n",
         url="https://u",
-        events=["LOOP_CREATED"],
-        active=True,
-        description="d",
+        event_types=["LOOP_CREATED"],
+        enabled=True,
     )
 
     # list events and filter failed
@@ -463,11 +461,11 @@ def test_webhook_create_and_summary_all() -> None:
         status=200,
     )
     res = client.create_subscription(
-        name="n",
         url="https://u",
-        events=[WebhookEventType.LOOP_CREATED],
-        active=True,
-        description="d",
+        target_type="PROFILE",
+        target_id=1,
+        event_types=[WebhookEventType.LOOP_CREATED],
+        enabled=True,
     )
     assert res["data"]["id"] == "1"
 
@@ -479,14 +477,14 @@ def test_webhook_create_and_summary_all() -> None:
                 {
                     "id": "1",
                     "url": "https://u",
-                    "events": ["LOOP_CREATED"],
-                    "isActive": True,
+                    "eventTypes": ["LOOP_CREATED"],
+                    "enabled": True,
                 },
                 {
                     "id": "2",
                     "url": "https://u2",
-                    "events": ["LOOP_UPDATED"],
-                    "active": False,
+                    "eventTypes": ["LOOP_UPDATED"],
+                    "enabled": False,
                 },
             ],
             "meta": {"total": 2},

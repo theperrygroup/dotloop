@@ -764,22 +764,20 @@ class WebhookHandler:
         except Exception as e:
             print(f"Failed to add attorney: {e}")
     
-    def handle_document_uploaded(self, event_data: dict):
-        """Handle document uploaded event."""
-        document_id = event_data['data']['id']
-        loop_id = event_data['data']['loopId']
-        
-        print(f"Document uploaded: {document_id} to loop {loop_id}")
-        
-        # Perform document processing or notifications
-        # Example: Send notification to participants
+    def handle_contact_created(self, event_data: dict):
+        """Handle contact created event."""
+        contact_id = (
+            event_data.get("eventData", {}).get("id")
+            or event_data.get("data", {}).get("id")
+        )
+        print(f"New contact created: {contact_id}")
     
     def process_webhook_event(self, event_type: str, event_data: dict):
         """Process webhook event based on type."""
         
         handlers = {
-            'loop.created': self.handle_loop_created,
-            'document.uploaded': self.handle_document_uploaded,
+            'LOOP_CREATED': self.handle_loop_created,
+            'CONTACT_CREATED': self.handle_contact_created,
             # Add more handlers as needed
         }
         
@@ -798,13 +796,13 @@ def handle_webhook():
     """Handle incoming webhook from Dotloop."""
     
     # Verify signature
-    signature = request.headers.get('X-Dotloop-Signature')
+    signature = request.headers.get('X-DOTLOOP-SIGNATURE')
     if not webhook_handler.verify_webhook_signature(request.data, signature):
         return jsonify({'error': 'Invalid signature'}), 401
     
     # Process event
     event_data = request.json
-    event_type = event_data.get('type')
+    event_type = event_data.get('eventType') or event_data.get('type')
     
     try:
         webhook_handler.process_webhook_event(event_type, event_data)
@@ -820,38 +818,23 @@ if __name__ == '__main__':
 ### Setting Up Webhook Subscriptions
 
 ```python
-def setup_webhook_subscriptions():
-    """Set up webhook subscriptions for important events."""
-    
-    client = DotloopClient()
-    
-    # Subscribe to loop events
-    loop_subscription = client.webhook.create_subscription(
-        url="https://myapp.com/webhook",
-        events=[
-            WebhookEventType.LOOP_CREATED,
-            WebhookEventType.LOOP_UPDATED,
-            WebhookEventType.LOOP_DELETED
-        ]
-    )
-    
-    # Subscribe to document events
-    document_subscription = client.webhook.create_subscription(
-        url="https://myapp.com/webhook",
-        events=[
-            WebhookEventType.DOCUMENT_UPLOADED,
-            WebhookEventType.DOCUMENT_UPDATED,
-            WebhookEventType.DOCUMENT_DELETED
-        ]
-    )
-    
-    print(f"Created loop subscription: {loop_subscription['data']['id']}")
-    print(f"Created document subscription: {document_subscription['data']['id']}")
-    
-    return [loop_subscription, document_subscription]
+from dotloop import DotloopClient
 
-# Set up subscriptions
-subscriptions = setup_webhook_subscriptions()
+client = DotloopClient()
+
+# Dotloop webhook events are target-specific. In practice, "subscribe to everything valid"
+# usually means two subscriptions:
+# - PROFILE target (account.defaultProfileId): loop + participant events
+# - USER target (account.id): contact + profile membership events
+results = client.webhook.ensure_default_subscriptions(
+    "https://myapp.com/webhook",
+    enabled=True,
+    signing_key="super_secret_key",  # optional
+    external_id="my_external_id",    # optional
+)
+
+for result in results:
+    print(result.action, result.target_type, result.target_id, result.subscription_id)
 ```
 
 ## Profile and Team Management

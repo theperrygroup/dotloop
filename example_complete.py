@@ -300,7 +300,7 @@ def main() -> None:
                 subscription_id=subscription_id
             )
             print(f"Webhook: {subscription['data']['url']}")
-            print(f"Active: {subscription['data']['isActive']}")
+            print(f"Enabled: {subscription['data'].get('enabled')}")
 
             # List events for subscription
             events = client.webhook.list_events(subscription_id=subscription_id)
@@ -309,7 +309,10 @@ def main() -> None:
         # Create a new webhook subscription (commented out)
         # new_webhook = client.webhook.create_subscription(
         #     url="https://your-app.com/webhook",
-        #     events=[WebhookEventType.LOOP_CREATED, WebhookEventType.DOCUMENT_UPLOADED]
+        #     target_type="PROFILE",
+        #     target_id=15637525,
+        #     event_types=[WebhookEventType.LOOP_CREATED, WebhookEventType.CONTACT_CREATED],
+        #     enabled=True,
         # )
 
         print("\n✅ All endpoint demonstrations completed successfully!")

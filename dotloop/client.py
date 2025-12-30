@@ -25,7 +25,7 @@ class DotloopClient:
 
     Example:
         ```python
-        from dotloop import DotloopClient
+        from dotloop import DotloopClient, WebhookEventType
 
         # Initialize with API key
         client = DotloopClient(api_key="your_api_key")
@@ -52,7 +52,18 @@ class DotloopClient:
         templates = client.template.list_loop_templates(profile_id=123)
 
         # Webhook management
-        webhooks = client.webhook.list_subscriptions()
+        subscriptions = client.webhook.list_subscriptions()
+
+        subscription = client.webhook.create_subscription(
+            url="https://example.com/dotloop-webhook",
+            target_type="PROFILE",
+            target_id=15637525,
+            event_types=[WebhookEventType.LOOP_CREATED, WebhookEventType.LOOP_UPDATED],
+            enabled=True,
+        )
+
+        # Subscription IDs are UUID strings
+        client.webhook.update_subscription(subscription["data"]["id"], enabled=False)
 
         # OAuth authentication (separate client)
         # auth_client = AuthClient(client_id="...", client_secret="...", redirect_uri="...")

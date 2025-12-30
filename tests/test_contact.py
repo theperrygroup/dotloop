@@ -174,6 +174,7 @@ class TestContactClientMethods:
                     "city": "Test City",
                     "state": "CA",
                     "zipCode": "12345",
+                    "country": "USA",
                 }
             },
             status=201,
@@ -189,6 +190,7 @@ class TestContactClientMethods:
             city="Test City",
             state="CA",
             zip_code="12345",
+            country="USA",
         )
 
         assert result["data"]["company"] == "Test Company"
@@ -250,13 +252,12 @@ class TestContactClientMethods:
         responses.add(
             responses.DELETE,
             "https://api-gateway.dotloop.com/public/v2/contact/123",
-            json={"message": "Contact deleted successfully"},
-            status=200,
+            status=204,
         )
 
         result = self.client.delete_contact(contact_id=123)
 
-        assert "message" in result
+        assert result == {}
 
     @responses.activate
     def test_delete_contact_not_found(self) -> None:

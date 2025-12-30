@@ -94,6 +94,33 @@ The Dotloop API uses OAuth 2.0 Bearer tokens for authentication. You can obtain 
 - `client.contact.update_contact(contact_id, ...)` - Update contact
 - `client.contact.delete_contact(contact_id)` - Delete contact
 
+### Webhooks
+
+Dotloop webhook subscriptions are created against a `(targetType, targetId)` pair, and event types are target-specific. In practice, “subscribe to everything valid” usually means **two subscriptions**:
+
+- `PROFILE` target (`account.defaultProfileId`): loop + participant events
+- `USER` target (`account.id`): contact + profile membership events
+
+Use `ensure_default_subscriptions()` to set this up idempotently:
+
+```python
+from dotloop import DotloopClient
+
+client = DotloopClient()
+
+results = client.webhook.ensure_default_subscriptions(
+    "https://example.com/dotloop-webhook",
+    enabled=True,
+    signing_key="super_secret_key",  # optional
+    external_id="my_external_id",    # optional
+)
+
+for result in results:
+    print(result.action, result.target_type, result.target_id, result.subscription_id)
+```
+
+Note: Dotloop rejects invalid `eventTypes` + `targetType` combinations. Use `SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET` (and/or the ensure helpers above) to avoid request validation errors.
+
 ## Examples
 
 ### Creating a Complete Real Estate Transaction

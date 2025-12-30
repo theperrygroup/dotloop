@@ -21,7 +21,9 @@ from dotloop import (
     SortDirection,
     ProfileType,
     LoopSortCategory,
-    WebhookEventType
+    WebhookEventType,
+    WebhookTargetType,
+    SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET,
 )
 ```
 
@@ -333,23 +335,29 @@ recent_loops = client.loop.list_loops(
 
 ## WebhookEventType
 
-Represents webhook event types for subscriptions.
+Represents webhook event types for subscriptions (`eventTypes`).
 
 ```python
 from dotloop import WebhookEventType
 
 # Available values
-WebhookEventType.LOOP_CREATED           # "loop.created"
-WebhookEventType.LOOP_UPDATED           # "loop.updated"
-WebhookEventType.LOOP_DELETED           # "loop.deleted"
-WebhookEventType.PARTICIPANT_ADDED      # "participant.added"
-WebhookEventType.PARTICIPANT_UPDATED    # "participant.updated"
-WebhookEventType.PARTICIPANT_REMOVED    # "participant.removed"
-WebhookEventType.DOCUMENT_UPLOADED      # "document.uploaded"
-WebhookEventType.DOCUMENT_UPDATED       # "document.updated"
-WebhookEventType.DOCUMENT_DELETED       # "document.deleted"
-WebhookEventType.TASK_COMPLETED         # "task.completed"
-WebhookEventType.TASK_UPDATED           # "task.updated"
+WebhookEventType.LOOP_CREATED                 # "LOOP_CREATED"
+WebhookEventType.LOOP_UPDATED                 # "LOOP_UPDATED"
+WebhookEventType.LOOP_MERGED                  # "LOOP_MERGED"
+WebhookEventType.LOOP_PARTICIPANT_CREATED     # "LOOP_PARTICIPANT_CREATED"
+WebhookEventType.LOOP_PARTICIPANT_UPDATED     # "LOOP_PARTICIPANT_UPDATED"
+WebhookEventType.LOOP_PARTICIPANT_DELETED     # "LOOP_PARTICIPANT_DELETED"
+WebhookEventType.CONTACT_CREATED              # "CONTACT_CREATED"
+WebhookEventType.CONTACT_UPDATED              # "CONTACT_UPDATED"
+WebhookEventType.CONTACT_DELETED              # "CONTACT_DELETED"
+WebhookEventType.PROFILE_UPDATED              # "PROFILE_UPDATED"
+WebhookEventType.USER_PROFILE_ACTIVATED       # "USER_PROFILE_ACTIVATED"
+WebhookEventType.USER_PROFILE_DEACTIVATED     # "USER_PROFILE_DEACTIVATED"
+WebhookEventType.USER_ADDED_TO_PROFILE        # "USER_ADDED_TO_PROFILE"
+WebhookEventType.USER_REMOVED_FROM_PROFILE    # "USER_REMOVED_FROM_PROFILE"
+WebhookEventType.SUBSCRIPTION_REMOVED         # "SUBSCRIPTION_REMOVED"
+WebhookEventType.SUBSCRIPTION_DISABLED        # "SUBSCRIPTION_DISABLED"
+WebhookEventType.WEBHOOK_ENDPOINT_TEST_EVENT  # "WEBHOOK_ENDPOINT_TEST_EVENT"
 ```
 
 ### Usage Examples
@@ -357,42 +365,70 @@ WebhookEventType.TASK_UPDATED           # "task.updated"
 ```python
 # Create webhook subscription for specific events
 subscription = client.webhook.create_subscription(
-    url="https://myapp.com/webhook",
-    events=[
+    url="https://myapp.com/dotloop-webhook",
+    target_type="PROFILE",
+    target_id=15637525,
+    event_types=[
         WebhookEventType.LOOP_CREATED,
         WebhookEventType.LOOP_UPDATED,
-        WebhookEventType.DOCUMENT_UPLOADED
-    ]
+    ],
+    enabled=True,
 )
 
-# Subscribe to all loop events
-loop_events = [
-    WebhookEventType.LOOP_CREATED,
-    WebhookEventType.LOOP_UPDATED,
-    WebhookEventType.LOOP_DELETED
-]
-
-subscription = client.webhook.create_subscription(
-    url="https://myapp.com/loop-webhook",
-    events=loop_events
-)
+# Disable a subscription (IDs are UUID strings)
+client.webhook.update_subscription(subscription["data"]["id"], enabled=False)
 ```
 
 ### Values
 
 | Enum Value | String Value | Description |
 |------------|--------------|-------------|
-| `LOOP_CREATED` | `"loop.created"` | Loop was created |
-| `LOOP_UPDATED` | `"loop.updated"` | Loop was updated |
-| `LOOP_DELETED` | `"loop.deleted"` | Loop was deleted |
-| `PARTICIPANT_ADDED` | `"participant.added"` | Participant was added to loop |
-| `PARTICIPANT_UPDATED` | `"participant.updated"` | Participant was updated |
-| `PARTICIPANT_REMOVED` | `"participant.removed"` | Participant was removed from loop |
-| `DOCUMENT_UPLOADED` | `"document.uploaded"` | Document was uploaded |
-| `DOCUMENT_UPDATED` | `"document.updated"` | Document was updated |
-| `DOCUMENT_DELETED` | `"document.deleted"` | Document was deleted |
-| `TASK_COMPLETED` | `"task.completed"` | Task was completed |
-| `TASK_UPDATED` | `"task.updated"` | Task was updated |
+| `LOOP_CREATED` | `"LOOP_CREATED"` | Loop was created |
+| `LOOP_UPDATED` | `"LOOP_UPDATED"` | Loop was updated |
+| `LOOP_MERGED` | `"LOOP_MERGED"` | Loops were merged |
+| `LOOP_PARTICIPANT_CREATED` | `"LOOP_PARTICIPANT_CREATED"` | Loop participant was created |
+| `LOOP_PARTICIPANT_UPDATED` | `"LOOP_PARTICIPANT_UPDATED"` | Loop participant was updated |
+| `LOOP_PARTICIPANT_DELETED` | `"LOOP_PARTICIPANT_DELETED"` | Loop participant was deleted |
+| `CONTACT_CREATED` | `"CONTACT_CREATED"` | Contact was created |
+| `CONTACT_UPDATED` | `"CONTACT_UPDATED"` | Contact was updated |
+| `CONTACT_DELETED` | `"CONTACT_DELETED"` | Contact was deleted |
+| `PROFILE_UPDATED` | `"PROFILE_UPDATED"` | Profile was updated |
+| `USER_PROFILE_ACTIVATED` | `"USER_PROFILE_ACTIVATED"` | User profile was activated |
+| `USER_PROFILE_DEACTIVATED` | `"USER_PROFILE_DEACTIVATED"` | User profile was deactivated |
+| `USER_ADDED_TO_PROFILE` | `"USER_ADDED_TO_PROFILE"` | User was added to a profile |
+| `USER_REMOVED_FROM_PROFILE` | `"USER_REMOVED_FROM_PROFILE"` | User was removed from a profile |
+| `SUBSCRIPTION_REMOVED` | `"SUBSCRIPTION_REMOVED"` | Subscription was removed |
+| `SUBSCRIPTION_DISABLED` | `"SUBSCRIPTION_DISABLED"` | Subscription was disabled |
+| `WEBHOOK_ENDPOINT_TEST_EVENT` | `"WEBHOOK_ENDPOINT_TEST_EVENT"` | Test event sent to webhook endpoint |
+
+## WebhookTargetType
+
+Represents webhook subscription targets (`targetType`).
+
+```python
+from dotloop import WebhookTargetType
+
+WebhookTargetType.PROFILE  # "PROFILE"
+WebhookTargetType.USER     # "USER"
+```
+
+### Supported event types by target type
+
+Dotloop only allows certain `WebhookEventType` values depending on the subscription target type. The wrapper exposes the canonical mapping:
+
+```python
+from dotloop import SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET, WebhookTargetType
+
+profile_events = SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET[WebhookTargetType.PROFILE]
+user_events = SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET[WebhookTargetType.USER]
+```
+
+| Target type | Allowed event types |
+| --- | --- |
+| `PROFILE` | `LOOP_CREATED`, `LOOP_UPDATED`, `LOOP_MERGED`, `LOOP_PARTICIPANT_CREATED`, `LOOP_PARTICIPANT_UPDATED`, `LOOP_PARTICIPANT_DELETED` |
+| `USER` | `CONTACT_CREATED`, `CONTACT_UPDATED`, `CONTACT_DELETED`, `PROFILE_UPDATED`, `USER_PROFILE_ACTIVATED`, `USER_PROFILE_DEACTIVATED`, `USER_ADDED_TO_PROFILE`, `USER_REMOVED_FROM_PROFILE` |
+
+Note: subscription lifecycle events like `SUBSCRIPTION_DISABLED` / `SUBSCRIPTION_REMOVED` may be delivered by Dotloop, but they are not part of the set of application events you can select via `eventTypes` when creating a subscription.
 
 ## Using Enums vs Strings
 

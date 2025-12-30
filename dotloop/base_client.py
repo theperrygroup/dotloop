@@ -90,9 +90,7 @@ class BaseClient:
         except ValueError:
             response_data = {}
 
-        if response.status_code == 200:
-            return response_data
-        elif response.status_code == 201:
+        if 200 <= response.status_code < 300:
             return response_data
         elif response.status_code == 301:
             location = response.headers.get("Location")

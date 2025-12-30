@@ -5,6 +5,46 @@ All notable changes to the Dotloop Python API wrapper will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2025-12-29
+
+### Added
+- Webhooks: add `WebhookTargetType` and `SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET` to document and validate target/event compatibility.
+- Webhooks: add typed models for subscriptions (`WebhookSubscription`) and ensure results (`EnsureWebhookSubscriptionResult`).
+- Webhooks: add idempotent setup helpers:
+  - `WebhookClient.ensure_subscription()` (create/update/noop + optional `dry_run`)
+  - `WebhookClient.ensure_default_subscriptions()` (derive PROFILE/USER targets from account and subscribe to all valid events)
+
+### Fixed
+- Release workflow: fix GitHub release creation and attach a zipped `dist/` artifact.
+
+## [1.2.2] - 2025-12-30
+
+### Fixed
+- Treat all successful 2xx responses (including `204 No Content`) as success responses.
+
+### Added
+- Webhook subscriptions: support `externalId` and `signingKey` on create/update.
+- Webhook list endpoints: support pagination/filter query params:
+  - `GET /subscription?enabled=<enabled>&next_cursor=<next_cursor>`
+  - `GET /subscription/{subscription_id}/event?delivery_status=<delivery_status>&next_cursor=<next_cursor>`
+
+## [1.2.3] - 2025-12-30
+
+### Fixed
+- Packaging metadata updated to use SPDX license string (`MIT`) and `license-files` (removes upcoming setuptools deprecation).
+- Cleaned `MANIFEST.in` to eliminate warning-prone patterns during builds.
+
+## [1.2.1] - 2025-12-28
+
+### Fixed
+- Webhook subscriptions now use Dotloop’s current payload shape (`targetType`, `targetId`, `eventTypes`, `url`, `enabled`).
+- `WebhookEventType` enum values now match Dotloop’s accepted `eventTypes` strings (e.g. `LOOP_CREATED`).
+- Webhook subscription/event methods now accept UUID string IDs.
+
+### Changed
+- `WebhookClient.create_subscription()` now uses explicit `target_type`, `target_id`, `event_types`, and `enabled` parameters.
+- `WebhookClient.update_subscription()` now updates `url`, `event_types`, and/or `enabled` via `PATCH /subscription/{subscription_id}`.
+
 ## [1.1.0] - 2024-01-XX
 
 ### Added

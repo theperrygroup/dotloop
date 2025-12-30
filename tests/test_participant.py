@@ -178,15 +178,14 @@ class TestParticipantClientMethods:
         responses.add(
             responses.DELETE,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/participant/789",
-            json={"message": "Participant removed successfully"},
-            status=200,
+            status=204,
         )
 
         result = self.client.remove_participant(
             profile_id=123, loop_id=456, participant_id=789
         )
 
-        assert "message" in result
+        assert result == {}
 
     @responses.activate
     def test_add_buyer_convenience_method(self) -> None:

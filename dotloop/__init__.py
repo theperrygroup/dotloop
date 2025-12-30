@@ -1,6 +1,6 @@
 """Dotloop API Python wrapper."""
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 __author__ = "The Perry Group"
 __email__ = "dev@theperry.group"
 __description__ = (
@@ -21,9 +21,11 @@ from .enums import (
     LoopStatus,
     ParticipantRole,
     ProfileType,
+    SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET,
     SortDirection,
     TransactionType,
     WebhookEventType,
+    WebhookTargetType,
 )
 from .exceptions import (
     AuthenticationError,
@@ -43,7 +45,12 @@ from .participant import ParticipantClient
 from .profile import ProfileClient
 from .task import TaskClient
 from .template import TemplateClient
-from .webhook import WebhookClient
+from .webhook import (
+    EnsureWebhookSubscriptionAction,
+    EnsureWebhookSubscriptionResult,
+    WebhookClient,
+    WebhookSubscription,
+)
 
 __all__ = [
     "__version__",
@@ -66,6 +73,9 @@ __all__ = [
     "TaskClient",
     "TemplateClient",
     "WebhookClient",
+    "WebhookSubscription",
+    "EnsureWebhookSubscriptionAction",
+    "EnsureWebhookSubscriptionResult",
     "AuthClient",
     # Exceptions
     "DotloopError",
@@ -84,4 +94,6 @@ __all__ = [
     "ProfileType",
     "LoopSortCategory",
     "WebhookEventType",
+    "WebhookTargetType",
+    "SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET",
 ]

@@ -210,6 +210,19 @@ class TestBaseClientErrorHandling:
         assert exc_info.value.status_code == 500
 
     @responses.activate
+    def test_handle_response_204_no_content(self) -> None:
+        """Test handling 204 No Content as a successful response."""
+        responses.add(
+            responses.DELETE,
+            "https://api-gateway.dotloop.com/public/v2/test",
+            status=204,
+        )
+
+        result = self.client.delete("/test")
+
+        assert result == {}
+
+    @responses.activate
     def test_post_with_data(self) -> None:
         """Test POST request with data."""
         responses.add(
