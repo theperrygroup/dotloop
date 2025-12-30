@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `WebhookClient.ensure_default_subscriptions()` (derive PROFILE/USER targets from account and subscribe to all valid events)
 
 ### Fixed
+- Packaging: use a PEP 621-compliant `project.license` table for setuptools compatibility.
+- CI: format/sort imports to satisfy black/isort checks.
 - Release workflow: fix GitHub release creation and attach a zipped `dist/` artifact.
 
 ## [1.2.2] - 2025-12-30

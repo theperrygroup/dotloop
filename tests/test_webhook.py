@@ -6,10 +6,17 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 import responses
 
-from dotloop.enums import WebhookEventType
-from dotloop.enums import SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET, WebhookTargetType
+from dotloop.enums import (
+    SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET,
+    WebhookEventType,
+    WebhookTargetType,
+)
 from dotloop.exceptions import AuthenticationError, DotloopError, NotFoundError
-from dotloop.webhook import EnsureWebhookSubscriptionAction, WebhookClient, WebhookSubscription
+from dotloop.webhook import (
+    EnsureWebhookSubscriptionAction,
+    WebhookClient,
+    WebhookSubscription,
+)
 
 
 class TestWebhookClientInit:
@@ -446,9 +453,21 @@ class TestWebhookClientMethods:
             "https://api-gateway.dotloop.com/public/v2/subscription/68bc4c39-0366-4faa-885a-5ff4803b2dbb/event",
             json={
                 "data": [
-                    {"id": "1", "eventType": "LOOP_CREATED", "deliveryStatus": "SUCCESS"},
-                    {"id": "2", "eventType": "CONTACT_CREATED", "deliveryStatus": "SUCCESS"},
-                    {"id": "3", "eventType": "LOOP_CREATED", "deliveryStatus": "FAILED"},
+                    {
+                        "id": "1",
+                        "eventType": "LOOP_CREATED",
+                        "deliveryStatus": "SUCCESS",
+                    },
+                    {
+                        "id": "2",
+                        "eventType": "CONTACT_CREATED",
+                        "deliveryStatus": "SUCCESS",
+                    },
+                    {
+                        "id": "3",
+                        "eventType": "LOOP_CREATED",
+                        "deliveryStatus": "FAILED",
+                    },
                 ],
                 "meta": {"total": 3},
             },
@@ -567,7 +586,10 @@ class TestWebhookClientValidation:
         """Test USER target accepts contact events."""
         WebhookClient.validate_event_types(
             target_type=WebhookTargetType.USER,
-            event_types=[WebhookEventType.CONTACT_CREATED, WebhookEventType.CONTACT_UPDATED],
+            event_types=[
+                WebhookEventType.CONTACT_CREATED,
+                WebhookEventType.CONTACT_UPDATED,
+            ],
         )
 
 
@@ -747,7 +769,9 @@ class TestWebhookClientEnsureSubscription:
         # Verify payload event sets match the canonical mapping.
         profile_expected = {
             event.value
-            for event in SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET[WebhookTargetType.PROFILE]
+            for event in SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET[
+                WebhookTargetType.PROFILE
+            ]
         }
         user_expected = {
             event.value
@@ -758,7 +782,8 @@ class TestWebhookClientEnsureSubscription:
             call
             for call in responses.calls
             if call.request.method == "POST"
-            and call.request.url == "https://api-gateway.dotloop.com/public/v2/subscription"
+            and call.request.url
+            == "https://api-gateway.dotloop.com/public/v2/subscription"
         ]
         assert len(post_calls) == 2
 

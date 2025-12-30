@@ -17,11 +17,11 @@ from .client import DotloopClient
 from .contact import ContactClient
 from .document import DocumentClient
 from .enums import (
+    SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET,
     LoopSortCategory,
     LoopStatus,
     ParticipantRole,
     ProfileType,
-    SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET,
     SortDirection,
     TransactionType,
     WebhookEventType,

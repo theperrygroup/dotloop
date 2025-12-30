@@ -12,7 +12,6 @@ from .enums import (
     WebhookTargetType,
 )
 
-
 WebhookEventTypeInput = Union[WebhookEventType, str]
 WebhookTargetTypeInput = Union[WebhookTargetType, str]
 
@@ -137,8 +136,7 @@ class WebhookSubscription:
         target_id_str = str(target_id).strip()
         if not target_id_str.isdigit():
             raise ValueError(
-                "target_id must be an integer or numeric string; got "
-                f"{target_id!r}."
+                "target_id must be an integer or numeric string; got " f"{target_id!r}."
             )
         return int(target_id_str)
 
@@ -153,7 +151,11 @@ class WebhookSubscription:
     def event_type_values(self) -> Tuple[str, ...]:
         """Get event types as raw API strings."""
         return tuple(
-            event_type.value if isinstance(event_type, WebhookEventType) else str(event_type)
+            (
+                event_type.value
+                if isinstance(event_type, WebhookEventType)
+                else str(event_type)
+            )
             for event_type in self.event_types
         )
 
@@ -184,7 +186,9 @@ class WebhookClient(BaseClient):
     """Client for webhook subscription and event API endpoints."""
 
     @staticmethod
-    def _normalize_target_type(target_type: WebhookTargetTypeInput) -> WebhookTargetType:
+    def _normalize_target_type(
+        target_type: WebhookTargetTypeInput,
+    ) -> WebhookTargetType:
         """Normalize a webhook target type into a `WebhookTargetType` enum.
 
         Args:
@@ -238,7 +242,11 @@ class WebhookClient(BaseClient):
         allowed_values = {event.value for event in allowed}
 
         invalid = sorted(
-            {event_type for event_type in normalized_event_types if event_type not in allowed_values}
+            {
+                event_type
+                for event_type in normalized_event_types
+                if event_type not in allowed_values
+            }
         )
         if invalid:
             valid_sorted = sorted(allowed_values)
@@ -261,9 +269,11 @@ class WebhookClient(BaseClient):
             List of event type strings accepted by Dotloop (e.g. "LOOP_CREATED").
         """
         return [
-            event_type.value
-            if isinstance(event_type, WebhookEventType)
-            else str(event_type)
+            (
+                event_type.value
+                if isinstance(event_type, WebhookEventType)
+                else str(event_type)
+            )
             for event_type in event_types
         ]
 
@@ -491,7 +501,9 @@ class WebhookClient(BaseClient):
         """
         return self.delete(f"/subscription/{subscription_id}")
 
-    def _iter_subscriptions_raw(self, enabled: Optional[bool] = None) -> Iterable[Dict[str, Any]]:
+    def _iter_subscriptions_raw(
+        self, enabled: Optional[bool] = None
+    ) -> Iterable[Dict[str, Any]]:
         """Iterate over all subscriptions (auto-paginates).
 
         Args:
@@ -765,7 +777,9 @@ class WebhookClient(BaseClient):
         user_id = self._normalize_target_id(user_id_raw)
         default_profile_id = self._normalize_target_id(default_profile_id_raw)
 
-        profile_events = SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET[WebhookTargetType.PROFILE]
+        profile_events = SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET[
+            WebhookTargetType.PROFILE
+        ]
         user_events = SUPPORTED_WEBHOOK_EVENT_TYPES_BY_TARGET[WebhookTargetType.USER]
 
         results: List[EnsureWebhookSubscriptionResult] = [
@@ -1056,7 +1070,9 @@ class WebhookClient(BaseClient):
             if "url" in subscription:
                 subscription_urls.add(subscription["url"])
 
-            event_types_list = subscription.get("eventTypes") or subscription.get("events")
+            event_types_list = subscription.get("eventTypes") or subscription.get(
+                "events"
+            )
             if isinstance(event_types_list, list):
                 for event in event_types_list:
                     event_types.add(event)
