@@ -64,10 +64,14 @@ This document provides a comprehensive overview of all Dotloop API endpoints and
 
 | Method | Endpoint | Status | Client Method | Description |
 |--------|----------|--------|---------------|-------------|
-| GET | `/profile/{profile_id}/loop/{loop_id}/folder` | ✅ | `client.folder.list_folders(profile_id, loop_id)` | List folders in loop |
-| GET | `/profile/{profile_id}/loop/{loop_id}/folder/{folder_id}` | ✅ | `client.folder.get_folder(profile_id, loop_id, folder_id)` | Get folder by ID |
+| GET | `/profile/{profile_id}/loop/{loop_id}/folder` | ✅ | `client.folder.list_folders(profile_id, loop_id, include_documents=..., include_archived=...)` | List folders in loop |
+| GET | `/profile/{profile_id}/loop/{loop_id}/folder/{folder_id}` | ✅ | `client.folder.get_folder(profile_id, loop_id, folder_id, include_documents=..., include_archived=...)` | Get folder by ID |
 | POST | `/profile/{profile_id}/loop/{loop_id}/folder` | ✅ | `client.folder.create_folder(profile_id, loop_id, ...)` | Create a folder |
 | PATCH | `/profile/{profile_id}/loop/{loop_id}/folder/{folder_id}` | ✅ | `client.folder.update_folder(profile_id, loop_id, folder_id, ...)` | Update folder by ID |
+
+Notes:
+- `list_folders()` and `get_folder()` support optional `include_documents` and `include_archived` query parameters.
+- These query parameters are only sent when explicitly provided, so the default behavior remains unchanged.
 
 ## Loop Document Endpoints
 
@@ -79,6 +83,11 @@ This document provides a comprehensive overview of all Dotloop API endpoints and
 | GET | `/profile/{profile_id}/loop/{loop_id}/folder/{folder_id}/document` | ✅ | `client.document.list_documents(profile_id, loop_id, folder_id=...)` | List documents in specific folder |
 | GET | `/profile/{profile_id}/loop/{loop_id}/folder/{folder_id}/document/{document_id}` | ✅ | `client.document.get_document(profile_id, loop_id, document_id, folder_id=...)` | Get document in folder by ID |
 | POST | `/profile/{profile_id}/loop/{loop_id}/folder/{folder_id}/document` | ✅ | `client.document.upload_document_to_folder(profile_id, loop_id, folder_id, ...)` | Upload a document to a folder |
+
+Notes:
+- `get_document()` remains the metadata method and uses the normal JSON `Accept` header.
+- `download_document()` and `download_document_in_folder()` request the same document endpoint with `Accept: application/pdf` to fetch bytes directly.
+- If a download request receives JSON with `data.downloadUrl`, the client follows that URL as a compatibility fallback.
 
 ## Loop Participant Endpoints
 

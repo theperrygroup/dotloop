@@ -3,7 +3,10 @@
 import io
 from typing import Any, Dict, Optional, Union
 
+import requests
+
 from .base_client import BaseClient
+from .exceptions import DotloopError
 
 
 class DocumentClient(BaseClient):
@@ -79,7 +82,9 @@ class DocumentClient(BaseClient):
                 the folder-scoped API is used and is recommended.
 
         Returns:
-            Dictionary containing document information including metadata and download URL
+            Dictionary containing JSON document metadata. Some Dotloop
+            responses include `data.downloadUrl`, but it is not guaranteed.
+            Use `download_document()` to fetch document bytes.
 
         Raises:
             DotloopError: If the API request fails
@@ -93,7 +98,7 @@ class DocumentClient(BaseClient):
                 document_id=789
             )
             print(f"Document: {document['data']['name']}")
-            print(f"Download URL: {document['data']['downloadUrl']}")
+            print(f"MIME type: {document['data'].get('mimeType')}")
             ```
         """
         if folder_id is not None:
@@ -142,7 +147,9 @@ class DocumentClient(BaseClient):
             document_id: ID of the document to retrieve
 
         Returns:
-            Dictionary containing document information including metadata and download URL
+            Dictionary containing JSON document metadata for the document in the
+            specified folder. Some Dotloop responses include
+            `data.downloadUrl`, but it is not guaranteed.
 
         Raises:
             DotloopError: If the API request fails
@@ -344,6 +351,57 @@ class DocumentClient(BaseClient):
                 description=description,
             )
 
+    def _parse_json_download_response(
+        self, response: requests.Response
+    ) -> Optional[Dict[str, Any]]:
+        """Parse a JSON-shaped download response when present.
+
+        Args:
+            response: HTTP response returned by the document download endpoint
+
+        Returns:
+            Parsed JSON dictionary when the response looks like JSON, otherwise
+            `None`
+        """
+        content_type = response.headers.get("Content-Type", "")
+        response_body = response.content.lstrip()
+        looks_like_json = "json" in content_type.lower() or response_body.startswith(
+            (b"{", b"[")
+        )
+
+        if not looks_like_json:
+            return None
+
+        try:
+            response_data: Any = response.json()
+        except ValueError:
+            return None
+
+        if isinstance(response_data, dict):
+            return response_data
+
+        return None
+
+    def _download_document_from_url(self, download_url: str) -> bytes:
+        """Download document bytes from a fallback URL.
+
+        Args:
+            download_url: Absolute or relative download URL
+
+        Returns:
+            Document content as bytes
+
+        Raises:
+            DotloopError: If the download request fails
+        """
+        is_absolute_url = download_url.startswith(("http://", "https://"))
+        response = self._get_raw_response(
+            endpoint_or_url=download_url,
+            headers={"Accept": "application/pdf"},
+            absolute_url=is_absolute_url,
+        )
+        return response.content
+
     def download_document(
         self,
         profile_id: int,
@@ -358,7 +416,7 @@ class DocumentClient(BaseClient):
             loop_id: ID of the loop
             document_id: ID of the document to download
             folder_id: ID of the folder the document resides in. If provided,
-                the folder-scoped API is used to resolve the download URL.
+                the folder-scoped document endpoint is used.
 
         Returns:
             Document content as bytes
@@ -367,9 +425,16 @@ class DocumentClient(BaseClient):
             DotloopError: If the API request fails
             NotFoundError: If the document is not found
 
+        Notes:
+            This method requests the document endpoint with
+            `Accept: application/pdf` so Dotloop can return the PDF bytes
+            directly. If Dotloop returns JSON instead and that JSON includes
+            `data.downloadUrl`, the client follows that URL as a backward-
+            compatible fallback.
+
         Example:
             ```python
-            # Download document content
+            # Download document bytes directly from the document endpoint
             content = client.document.download_document(
                 profile_id=123,
                 loop_id=456,
@@ -381,37 +446,33 @@ class DocumentClient(BaseClient):
                 f.write(content)
             ```
         """
-        import requests
-
-        # First get document info to get download URL
-        document_info = self.get_document(
-            profile_id=profile_id,
-            loop_id=loop_id,
-            document_id=document_id,
-            folder_id=folder_id,
-        )
-        download_url = document_info["data"].get("downloadUrl")
-
-        if not download_url:
-            from .exceptions import DotloopError
-
-            raise DotloopError("Document download URL not available")
-
-        # Download the file content
-        headers = {
-            "Authorization": f"Bearer {self._api_key}",
-        }
-
-        try:
-            response = requests.get(
-                download_url, headers=headers, timeout=self._timeout
+        if folder_id is not None:
+            endpoint = (
+                f"/profile/{profile_id}/loop/{loop_id}/folder/{folder_id}"
+                f"/document/{document_id}"
             )
-            response.raise_for_status()
-            return response.content
-        except requests.RequestException as e:
-            from .exceptions import DotloopError
+        else:
+            endpoint = f"/profile/{profile_id}/loop/{loop_id}/document/{document_id}"
 
-            raise DotloopError(f"Download failed: {str(e)}")
+        response = self._get_raw_response(
+            endpoint_or_url=endpoint,
+            headers={"Accept": "application/pdf"},
+        )
+        json_response = self._parse_json_download_response(response)
+
+        if json_response is None:
+            return response.content
+
+        data = json_response.get("data", {})
+        if isinstance(data, dict):
+            download_url = data.get("downloadUrl")
+            if isinstance(download_url, str) and download_url:
+                return self._download_document_from_url(download_url)
+
+        raise DotloopError(
+            "Document download response did not include PDF bytes or a "
+            "downloadUrl fallback."
+        )
 
     def download_document_in_folder(
         self,
@@ -462,6 +523,11 @@ class DocumentClient(BaseClient):
         Raises:
             DotloopError: If the API request fails
             NotFoundError: If the document is not found
+
+        Notes:
+            This helper uses `download_document()` internally, so it follows
+            the same PDF-first download behavior and JSON `downloadUrl`
+            fallback.
 
         Example:
             ```python

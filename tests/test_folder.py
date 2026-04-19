@@ -1,9 +1,11 @@
 """Tests for the FolderClient."""
 
+from urllib.parse import parse_qs, urlparse
+
 import pytest
 import responses
 
-from dotloop.exceptions import AuthenticationError, DotloopError, NotFoundError
+from dotloop.exceptions import AuthenticationError, NotFoundError
 from dotloop.folder import FolderClient
 
 
@@ -61,6 +63,32 @@ class TestFolderClientMethods:
         assert result["data"][1]["name"] == "Inspection Reports"
 
     @responses.activate
+    def test_list_folders_include_params(self) -> None:
+        """Test list_folders sends optional include query parameters."""
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/folder",
+            json={"data": [], "meta": {"total": 0}},
+            status=200,
+        )
+
+        result = self.client.list_folders(
+            profile_id=123,
+            loop_id=456,
+            include_documents=True,
+            include_archived=True,
+        )
+
+        request_url = str(responses.calls[0].request.url)
+        query = parse_qs(urlparse(request_url).query)
+
+        assert result["meta"]["total"] == 0
+        assert query == {
+            "include_documents": ["true"],
+            "include_archived": ["true"],
+        }
+
+    @responses.activate
     def test_get_folder_success(self) -> None:
         """Test successful folder retrieval."""
         responses.add(
@@ -83,6 +111,29 @@ class TestFolderClientMethods:
         assert result["data"]["name"] == "Purchase Agreement"
         assert result["data"]["documentCount"] == 5
         assert result["data"]["description"] == "All purchase agreement documents"
+
+    @responses.activate
+    def test_get_folder_include_documents_param(self) -> None:
+        """Test get_folder sends optional include query parameters."""
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/folder/789",
+            json={"data": {"id": 789, "name": "Purchase Agreement"}},
+            status=200,
+        )
+
+        result = self.client.get_folder(
+            profile_id=123,
+            loop_id=456,
+            folder_id=789,
+            include_documents=True,
+        )
+
+        request_url = str(responses.calls[0].request.url)
+        query = parse_qs(urlparse(request_url).query)
+
+        assert result["data"]["id"] == 789
+        assert query == {"include_documents": ["true"]}
 
     @responses.activate
     def test_create_folder_success(self) -> None:

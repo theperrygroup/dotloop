@@ -431,6 +431,11 @@ print(f"Uploaded {len(documents)} documents")
 
 ### Document Download and Backup
 
+`get_document()` returns JSON metadata, while `download_document()` requests the
+document endpoint with `Accept: application/pdf` to fetch the file bytes. Do
+not assume metadata responses include `data.downloadUrl`; the client only uses
+that field as a fallback if Dotloop returns JSON during a download request.
+
 ```python
 def download_loop_documents(profile_id: int, loop_id: int, download_folder: str):
     """Download all documents from a loop for backup."""

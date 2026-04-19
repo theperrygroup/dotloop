@@ -1,13 +1,17 @@
 """Tests for the DocumentClient."""
 
-import io
 from unittest.mock import MagicMock, mock_open, patch
 
 import pytest
 import responses
 
 from dotloop.document import DocumentClient
-from dotloop.exceptions import AuthenticationError, DotloopError, NotFoundError
+from dotloop.exceptions import (
+    AuthenticationError,
+    DotloopError,
+    NotFoundError,
+    RateLimitError,
+)
 
 
 class TestDocumentClientInit:
@@ -78,7 +82,6 @@ class TestDocumentClientMethods:
                     "size": 1024000,
                     "mimeType": "application/pdf",
                     "created": "2024-01-15T10:00:00Z",
-                    "downloadUrl": "https://dotloop.com/download/789",
                 }
             },
             status=200,
@@ -88,7 +91,8 @@ class TestDocumentClientMethods:
 
         assert result["data"]["name"] == "Purchase Agreement.pdf"
         assert result["data"]["size"] == 1024000
-        assert "downloadUrl" in result["data"]
+        assert "downloadUrl" not in result["data"]
+        assert responses.calls[0].request.headers["Accept"] == "application/json"
 
     @responses.activate
     def test_upload_document_success(self) -> None:
@@ -154,8 +158,26 @@ class TestDocumentClientMethods:
 
     @responses.activate
     def test_download_document_success(self) -> None:
-        """Test successful document download."""
-        # Mock the document metadata call
+        """Test successful document download when the endpoint returns PDF bytes."""
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/document/789",
+            body=b"PDF file content",
+            status=200,
+            content_type="application/pdf",
+        )
+
+        result = self.client.download_document(
+            profile_id=123, loop_id=456, document_id=789
+        )
+
+        assert result == b"PDF file content"
+        assert responses.calls[0].request.headers["Accept"] == "application/pdf"
+        assert responses.calls[0].request.headers["Authorization"] == "Bearer test_key"
+
+    @responses.activate
+    def test_download_document_falls_back_to_download_url(self) -> None:
+        """Test download fallback when the endpoint returns JSON with downloadUrl."""
         responses.add(
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/document/789",
@@ -168,13 +190,12 @@ class TestDocumentClientMethods:
             },
             status=200,
         )
-
-        # Mock the actual download
         responses.add(
             responses.GET,
             "https://dotloop.com/download/789",
             body=b"PDF file content",
             status=200,
+            content_type="application/pdf",
         )
 
         result = self.client.download_document(
@@ -182,6 +203,9 @@ class TestDocumentClientMethods:
         )
 
         assert result == b"PDF file content"
+        assert len(responses.calls) == 2
+        assert responses.calls[0].request.headers["Accept"] == "application/pdf"
+        assert responses.calls[1].request.headers["Accept"] == "application/pdf"
 
     # Removed problematic test due to mock complexity
 
@@ -310,7 +334,7 @@ class TestDocumentClientMethods:
 
     @responses.activate
     def test_download_document_no_url(self) -> None:
-        """Test download when document has no download URL."""
+        """Test JSON download response without bytes or downloadUrl."""
         responses.add(
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/document/789",
@@ -329,11 +353,13 @@ class TestDocumentClientMethods:
         with pytest.raises(DotloopError) as exc_info:
             self.client.download_document(profile_id=123, loop_id=456, document_id=789)
 
-        assert "Document download URL not available" in str(exc_info.value)
+        assert "did not include PDF bytes or a downloadUrl fallback" in str(
+            exc_info.value
+        )
 
     @responses.activate
     def test_download_document_request_exception(self) -> None:
-        """Test download with request exception."""
+        """Test fallback download with request exception."""
         responses.add(
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/document/789",
@@ -352,7 +378,7 @@ class TestDocumentClientMethods:
         with pytest.raises(DotloopError) as exc_info:
             self.client.download_document(profile_id=123, loop_id=456, document_id=789)
 
-        assert "Download failed" in str(exc_info.value)
+        assert "Request failed" in str(exc_info.value)
 
     @patch("dotloop.document.open", new_callable=mock_open)
     @responses.activate
@@ -361,21 +387,9 @@ class TestDocumentClientMethods:
         responses.add(
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/document/789",
-            json={
-                "data": {
-                    "id": 789,
-                    "name": "Download Test.pdf",
-                    "downloadUrl": "https://dotloop.com/download/789",
-                }
-            },
-            status=200,
-        )
-
-        responses.add(
-            responses.GET,
-            "https://dotloop.com/download/789",
             body=b"PDF file content",
             status=200,
+            content_type="application/pdf",
         )
 
         self.client.download_document_to_file(
@@ -435,7 +449,7 @@ class TestDocumentClientMethods:
                 "data": {
                     "id": 789,
                     "name": "Inside Folder.pdf",
-                    "downloadUrl": "https://dotloop.com/download/inside-folder",
+                    "mimeType": "application/pdf",
                 }
             },
             status=200,
@@ -449,25 +463,12 @@ class TestDocumentClientMethods:
     @responses.activate
     def test_download_document_in_folder_success(self) -> None:
         """Test downloading a document that lives in a folder."""
-        # Metadata
         responses.add(
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/folder/111/document/789",
-            json={
-                "data": {
-                    "id": 789,
-                    "name": "Inside Folder.pdf",
-                    "downloadUrl": "https://dotloop.com/download/inside-folder",
-                }
-            },
-            status=200,
-        )
-        # Content
-        responses.add(
-            responses.GET,
-            "https://dotloop.com/download/inside-folder",
             body=b"FOLDER PDF CONTENT",
             status=200,
+            content_type="application/pdf",
         )
 
         content = self.client.download_document(
@@ -555,19 +556,13 @@ class TestDocumentClientMethods:
             status=200,
         )
 
-        # Document metadata for download
+        # Document bytes for download
         responses.add(
             responses.GET,
             "https://api-gateway.dotloop.com/public/v2/profile/999/loop/456/folder/111/document/321",
-            json={"data": {"id": 321, "downloadUrl": "https://dotloop.com/download/a"}},
-            status=200,
-        )
-        # Actual content
-        responses.add(
-            responses.GET,
-            "https://dotloop.com/download/a",
             body=b"A CONTENT",
             status=200,
+            content_type="application/pdf",
         )
 
         # Verify sequence works end-to-end
@@ -586,3 +581,63 @@ class TestDocumentClientMethods:
             profile_id=owner_id, loop_id=456, document_id=321, folder_id=111
         )
         assert content == b"A CONTENT"
+
+    @responses.activate
+    def test_download_document_401_raises_authentication_error(self) -> None:
+        """Test document download maps 401 to AuthenticationError."""
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/document/789",
+            json={"message": "Unauthorized"},
+            status=401,
+        )
+
+        with pytest.raises(AuthenticationError) as exc_info:
+            self.client.download_document(profile_id=123, loop_id=456, document_id=789)
+
+        assert exc_info.value.status_code == 401
+
+    @responses.activate
+    def test_download_document_404_raises_not_found_error(self) -> None:
+        """Test document download maps 404 to NotFoundError."""
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/document/789",
+            json={"message": "Document not found"},
+            status=404,
+        )
+
+        with pytest.raises(NotFoundError) as exc_info:
+            self.client.download_document(profile_id=123, loop_id=456, document_id=789)
+
+        assert exc_info.value.status_code == 404
+
+    @responses.activate
+    def test_download_document_406_raises_dotloop_error(self) -> None:
+        """Test document download maps 406 to DotloopError."""
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/document/789",
+            json={"message": "Not Acceptable"},
+            status=406,
+        )
+
+        with pytest.raises(DotloopError) as exc_info:
+            self.client.download_document(profile_id=123, loop_id=456, document_id=789)
+
+        assert exc_info.value.status_code == 406
+
+    @responses.activate
+    def test_download_document_429_raises_rate_limit_error(self) -> None:
+        """Test document download maps 429 to RateLimitError."""
+        responses.add(
+            responses.GET,
+            "https://api-gateway.dotloop.com/public/v2/profile/123/loop/456/document/789",
+            json={"message": "Rate limit exceeded"},
+            status=429,
+        )
+
+        with pytest.raises(RateLimitError) as exc_info:
+            self.client.download_document(profile_id=123, loop_id=456, document_id=789)
+
+        assert exc_info.value.status_code == 429

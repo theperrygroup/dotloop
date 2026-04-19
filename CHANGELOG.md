@@ -5,6 +5,12 @@ All notable changes to the Dotloop Python API wrapper will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-04-19
+
+### Fixed
+- Document downloads now request PDF bytes directly from Dotloop document endpoints and only fall back to `data.downloadUrl` when Dotloop returns JSON for compatibility.
+- Folder retrieval methods now expose optional `include_documents` and `include_archived` query parameters without changing their default behavior.
+
 ## [1.3.0] - 2025-12-29
 
 ### Added

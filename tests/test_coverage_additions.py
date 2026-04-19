@@ -380,7 +380,7 @@ def test_loop_it_create_with_participants_and_all_fields() -> None:
 @responses.activate
 def test_document_download_error_no_url() -> None:
     client = DocumentClient(api_key="k")
-    # metadata without url
+    # JSON response without bytes or downloadUrl
     responses.add(
         responses.GET,
         "https://api-gateway.dotloop.com/public/v2/profile/1/loop/2/document/3",
@@ -394,7 +394,7 @@ def test_document_download_error_no_url() -> None:
 @responses.activate
 def test_document_download_request_exception() -> None:
     client = DocumentClient(api_key="k")
-    # metadata with url
+    # JSON fallback with downloadUrl
     responses.add(
         responses.GET,
         "https://api-gateway.dotloop.com/public/v2/profile/1/loop/2/document/4",
@@ -423,14 +423,20 @@ def test_document_folder_wrappers_and_listing() -> None:
     responses.add(
         responses.GET,
         "https://api-gateway.dotloop.com/public/v2/profile/9/loop/8/folder/7/document/6",
-        json={"data": {"id": 6, "downloadUrl": "https://dl"}},
+        json={"data": {"id": 6}},
         status=200,
     )
     doc = client.get_document_in_folder(9, 8, 7, 6)
     assert doc["data"]["id"] == 6
 
     # download_document_in_folder
-    responses.add(responses.GET, "https://dl", body=b"X", status=200)
+    responses.add(
+        responses.GET,
+        "https://api-gateway.dotloop.com/public/v2/profile/9/loop/8/folder/7/document/6",
+        body=b"X",
+        status=200,
+        content_type="application/pdf",
+    )
     content = client.download_document_in_folder(9, 8, 7, 6)
     assert content == b"X"
 
@@ -438,10 +444,10 @@ def test_document_folder_wrappers_and_listing() -> None:
     responses.add(
         responses.GET,
         "https://api-gateway.dotloop.com/public/v2/profile/9/loop/8/document/5",
-        json={"data": {"id": 5, "downloadUrl": "https://dl2"}},
+        body=b"Y",
         status=200,
+        content_type="application/pdf",
     )
-    responses.add(responses.GET, "https://dl2", body=b"Y", status=200)
     import tempfile
 
     tmp = tempfile.NamedTemporaryFile(delete=False)

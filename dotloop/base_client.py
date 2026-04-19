@@ -60,6 +60,22 @@ class BaseClient:
             "Accept": "application/json",
         }
 
+    def _build_request_headers(
+        self, headers: Optional[Dict[str, str]] = None
+    ) -> Dict[str, str]:
+        """Build request headers for an API call.
+
+        Args:
+            headers: Additional or overriding headers for the request
+
+        Returns:
+            Dictionary of headers for the request
+        """
+        request_headers = self.headers.copy()
+        if headers:
+            request_headers.update(headers)
+        return request_headers
+
     def _build_url(self, endpoint: str) -> str:
         """Build full URL for an endpoint.
 
@@ -72,6 +88,43 @@ class BaseClient:
         # Ensure base URL ends with slash for proper joining
         base_url = self._base_url.rstrip("/") + "/"
         return urljoin(base_url, endpoint.lstrip("/"))
+
+    def _get_raw_response(
+        self,
+        endpoint_or_url: str,
+        params: Optional[Dict[str, Any]] = None,
+        headers: Optional[Dict[str, str]] = None,
+        absolute_url: bool = False,
+    ) -> requests.Response:
+        """Make a GET request and return the raw response object.
+
+        Args:
+            endpoint_or_url: API endpoint path or absolute URL
+            params: Query parameters
+            headers: Additional headers
+            absolute_url: Whether `endpoint_or_url` is already a full URL
+
+        Returns:
+            Raw `requests.Response` object for successful responses
+
+        Raises:
+            DotloopError: For API errors or request failures
+        """
+        url = endpoint_or_url if absolute_url else self._build_url(endpoint_or_url)
+        request_headers = self._build_request_headers(headers)
+
+        try:
+            response = requests.get(
+                url, params=params, headers=request_headers, timeout=self._timeout
+            )
+        except requests.RequestException as e:
+            raise DotloopError(f"Request failed: {str(e)}")
+
+        if 200 <= response.status_code < 300:
+            return response
+
+        self._handle_response(response)
+        raise AssertionError("Unreachable")  # pragma: no cover
 
     def _handle_response(self, response: requests.Response) -> Dict[str, Any]:
         """Handle API response and raise appropriate exceptions.
@@ -162,18 +215,12 @@ class BaseClient:
         Raises:
             DotloopError: For API errors
         """
-        url = self._build_url(endpoint)
-        request_headers = self.headers.copy()
-        if headers:
-            request_headers.update(headers)
-
-        try:
-            response = requests.get(
-                url, params=params, headers=request_headers, timeout=self._timeout
-            )
-            return self._handle_response(response)
-        except requests.RequestException as e:
-            raise DotloopError(f"Request failed: {str(e)}")
+        response = self._get_raw_response(
+            endpoint_or_url=endpoint,
+            params=params,
+            headers=headers,
+        )
+        return self._handle_response(response)
 
     def post(
         self,
@@ -197,9 +244,7 @@ class BaseClient:
             DotloopError: For API errors
         """
         url = self._build_url(endpoint)
-        request_headers = self.headers.copy()
-        if headers:
-            request_headers.update(headers)
+        request_headers = self._build_request_headers(headers)
 
         try:
             response = requests.post(
@@ -235,9 +280,7 @@ class BaseClient:
             DotloopError: For API errors
         """
         url = self._build_url(endpoint)
-        request_headers = self.headers.copy()
-        if headers:
-            request_headers.update(headers)
+        request_headers = self._build_request_headers(headers)
 
         try:
             response = requests.patch(
@@ -271,9 +314,7 @@ class BaseClient:
             DotloopError: For API errors
         """
         url = self._build_url(endpoint)
-        request_headers = self.headers.copy()
-        if headers:
-            request_headers.update(headers)
+        request_headers = self._build_request_headers(headers)
 
         try:
             response = requests.delete(
