@@ -11,6 +11,9 @@ The project uses an automated release process that:
 - Runs comprehensive tests and quality checks
 - Supports both regular and pre-release versions
 
+The default GitHub Actions release path uses PyPI Trusted Publishing via
+GitHub OIDC.
+
 ## Prerequisites
 
 Before creating a release, ensure:
@@ -157,7 +160,7 @@ The GitHub Actions workflow (`.github/workflows/release.yml`) automatically:
 
 ### On Version Tag Push:
 - Builds the package
-- Publishes to PyPI using the configured API token
+- Publishes to PyPI using PyPI Trusted Publishing
 - Creates a GitHub release with changelog
 - Uploads build artifacts
 
@@ -179,6 +182,9 @@ If the automated process fails, you can release manually:
    ```bash
    twine upload dist/* --username __token__ --password $PYPI_API_TOKEN
    ```
+
+   Set `PYPI_API_TOKEN` in your shell first. Do not store live tokens in the
+   repository.
 
 ## Pre-Release Versions
 
@@ -219,15 +225,25 @@ If a release needs to be rolled back:
 
 ## Configuration
 
-### PyPI API Token
+### PyPI Trusted Publishing
 
-The release process uses a PyPI API token stored in GitHub Secrets:
-- Secret name: `PYPI_API_TOKEN`
-- Current token: `pypi-AgEIcHlwaS5vcmcCJGQ2NzJmMGFjLTZlMTctNDYwYy04MmNjLTQzZDQ0YjAyNWYyNQACKlszLCIxMTI4OTMwZS00YmE2LTQwNGMtOTZjOS0xZWJhYmNhYzJlYjkiXQAABiCmgWsjCRrGTSwBwccg0lpc-g4uF6crmmpnveS9oIqN4w`
+The automated release workflow is configured for PyPI Trusted Publishing and
+expects a PyPI publisher entry for this repository/workflow combination.
+
+Configure it in the `dotloop` project settings on PyPI with:
+
+- Owner: `theperrygroup`
+- Repository: `dotloop`
+- Workflow file: `release.yml`
+
+### Optional Manual Fallback Token
+
+If you need to publish manually with `twine`, use a PyPI API token via the
+`PYPI_API_TOKEN` environment variable. Do not commit the token or store it in
+repository documentation.
 
 ### GitHub Secrets Required
 
-- `PYPI_API_TOKEN`: PyPI API token for publishing
 - `GITHUB_TOKEN`: Automatically provided by GitHub Actions
 
 ## Troubleshooting
@@ -241,12 +257,12 @@ The release process uses a PyPI API token stored in GitHub Secrets:
 
 2. **GitHub Actions Fails**:
    - Check the workflow logs
-   - Ensure all required secrets are set
-   - Verify the PyPI token is valid
+   - Verify the PyPI Trusted Publisher is configured correctly
+   - If using a manual fallback, verify the PyPI token is valid
 
 3. **PyPI Upload Fails**:
    - Check if the version already exists
-   - Verify the API token has correct permissions
+   - Verify the Trusted Publisher or API token has correct permissions
    - Ensure the package builds correctly
 
 4. **Tests Fail in CI**:
