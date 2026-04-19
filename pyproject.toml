@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dotloop"
-version = "1.3.1"
+version = "1.3.2"
 description = "Python wrapper for Dotloop API - Real estate transaction management and document handling"
 readme = "README.md"
 license = "MIT"

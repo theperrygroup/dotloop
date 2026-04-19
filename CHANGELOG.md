@@ -5,6 +5,12 @@ All notable changes to the Dotloop Python API wrapper will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.2] - 2026-04-19
+
+### Fixed
+- Re-release the document download contract fix from `1.3.1` with the current trusted-publishing workflow so the package can publish successfully to PyPI.
+- Release automation now uses PyPI Trusted Publishing, and release documentation no longer stores a live PyPI token in the repository.
+
 ## [1.3.1] - 2026-04-19
 
 ### Fixed
