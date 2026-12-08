@@ -85,7 +85,6 @@ The Dotloop wrapper has minimal dependencies:
 
 ### Core Dependencies
 - **requests** (>=2.25.0) - HTTP library for API calls
-- **python-dotenv** (>=0.19.0) - Environment variable management
 - **pydantic** (>=2.0.0) - Data validation and serialization
 
 ### Development Dependencies

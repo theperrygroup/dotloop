@@ -5,6 +5,14 @@ All notable changes to the Dotloop Python API wrapper will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-08
+
+### Changed
+- **BREAKING**: Removed module-level `load_dotenv()` from `dotloop.base_client` so importing `dotloop` no longer loads `.env` files or mutates `os.environ`. Callers that rely on `.env` files must load them in their own application or pass `api_key` directly to `DotloopClient` / `BaseClient`; reading an already-set `DOTLOOP_API_KEY` environment variable via `os.getenv("DOTLOOP_API_KEY")` remains supported.
+
+### Removed
+- **BREAKING**: Removed `python-dotenv` from runtime dependencies in `pyproject.toml` and `requirements.txt`.
+
 ## [1.3.2] - 2026-04-19
 
 ### Fixed

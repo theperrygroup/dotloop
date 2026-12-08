@@ -5,7 +5,6 @@ from typing import Any, Dict, Optional
 from urllib.parse import urljoin
 
 import requests
-from dotenv import load_dotenv
 
 from .exceptions import (
     AuthenticationError,
@@ -17,9 +16,6 @@ from .exceptions import (
     ServerError,
     ValidationError,
 )
-
-# Load environment variables
-load_dotenv()
 
 
 class BaseClient:
