@@ -24,7 +24,7 @@ build>=0.10.0
 
 # Security
 bandit[toml]>=1.7.0
-safety>=2.3.0
+pip-audit>=2.7.0
 
 # Documentation
 sphinx>=6.0.0

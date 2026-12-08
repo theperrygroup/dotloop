@@ -9,9 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **BREAKING**: Removed module-level `load_dotenv()` from `dotloop.base_client` so importing `dotloop` no longer loads `.env` files or mutates `os.environ`. Callers that rely on `.env` files must load them in their own application or pass `api_key` directly to `DotloopClient` / `BaseClient`; reading an already-set `DOTLOOP_API_KEY` environment variable via `os.getenv("DOTLOOP_API_KEY")` remains supported.
+- **BREAKING**: Dropped EOL Python 3.9 support (`requires-python = ">=3.10"`).
 
 ### Removed
 - **BREAKING**: Removed `python-dotenv` from runtime dependencies in `pyproject.toml` and `requirements.txt`.
+
+### Fixed
+- Updated file-upload unit tests to use real temporary files for Python 3.12 compatibility and migrated CI dependency auditing from deprecated `safety check` to isolated `pip-audit`.
 
 ## [1.3.2] - 2026-04-19
 

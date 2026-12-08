@@ -18,14 +18,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12"]
 
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v6
       with:
         python-version: ${{ matrix.python-version }}
         cache: 'pip'
@@ -64,7 +64,7 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v6
       with:
         python-version: ${{ env.PYTHON_DEFAULT_VERSION }}
         cache: 'pip'
@@ -72,17 +72,19 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install bandit[toml] safety
+        pip install "bandit[toml]"
 
     - name: Run bandit security linter
       run: |
         bandit -r dotloop -f json -o bandit-report.json || true
         bandit -r dotloop
 
-    - name: Run safety check
+    - name: Audit runtime dependencies with pip-audit
       run: |
-        safety check --json --output safety-report.json || true
-        safety check
+        python -m venv "$RUNNER_TEMP/audit-venv"
+        "$RUNNER_TEMP/audit-venv/bin/python" -m pip install --upgrade pip setuptools
+        "$RUNNER_TEMP/audit-venv/bin/pip" install . pip-audit
+        "$RUNNER_TEMP/audit-venv/bin/pip-audit"
 
   build:
     name: Build package
@@ -93,7 +95,7 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v6
       with:
         python-version: ${{ env.PYTHON_DEFAULT_VERSION }}
         cache: 'pip'

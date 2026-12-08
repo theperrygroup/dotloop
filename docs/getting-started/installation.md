@@ -4,7 +4,7 @@ This guide will help you install and set up the Dotloop Python API wrapper in yo
 
 ## Requirements
 
-- Python 3.8 or higher
+- Python 3.10 or higher
 - pip (Python package installer)
 - A Dotloop API account and access token
 
@@ -187,7 +187,7 @@ pip install --force-reinstall dotloop
 
 ### Version Compatibility
 
-The Dotloop wrapper supports Python 3.8+. If you're using an older Python version:
+The Dotloop wrapper supports Python 3.10+. If you're using an older Python version:
 
 ```bash
 # Check your Python version
