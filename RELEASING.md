@@ -152,10 +152,10 @@ python scripts/bump_version.py major
 The GitHub Actions workflow (`.github/workflows/release.yml`) automatically:
 
 ### On Every Push/PR:
-- Runs tests on multiple Python versions (3.8-3.12)
-- Runs tests on multiple platforms (Ubuntu, Windows, macOS)
+- Runs tests on multiple Python versions (3.10-3.12)
+- Runs tests on Ubuntu
 - Performs code quality checks (black, isort, flake8, mypy)
-- Runs security scans (bandit, safety)
+- Runs security scans (bandit, pip-audit)
 - Generates coverage reports
 
 ### On Version Tag Push:

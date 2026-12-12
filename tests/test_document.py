@@ -1,5 +1,6 @@
 """Tests for the DocumentClient."""
 
+from pathlib import Path
 from unittest.mock import MagicMock, mock_open, patch
 
 import pytest
@@ -267,16 +268,11 @@ class TestDocumentClientMethods:
 
         assert "File not found" in str(exc_info.value)
 
-    @patch("dotloop.document.open", new_callable=mock_open, read_data=b"PDF content")
-    @patch("os.path.exists")
-    @patch("os.path.basename")
     @responses.activate
-    def test_upload_document_from_file_success(
-        self, mock_basename: MagicMock, mock_exists: MagicMock, mock_file: MagicMock
-    ) -> None:
+    def test_upload_document_from_file_success(self, tmp_path: Path) -> None:
         """Test successful upload from file."""
-        mock_exists.return_value = True
-        mock_basename.return_value = "test.pdf"
+        pdf_file = tmp_path / "test.pdf"
+        pdf_file.write_bytes(b"PDF content")
 
         responses.add(
             responses.POST,
@@ -293,20 +289,20 @@ class TestDocumentClientMethods:
         )
 
         result = self.client.upload_document_from_file(
-            profile_id=123, loop_id=456, file_path="/path/to/test.pdf"
+            profile_id=123, loop_id=456, file_path=str(pdf_file)
         )
 
         assert result["data"]["name"] == "test.pdf"
-        mock_file.assert_called_once_with("/path/to/test.pdf", "rb")
+        body = responses.calls[0].request.body
+        assert isinstance(body, bytes)
+        assert b"PDF content" in body
+        assert b'filename="test.pdf"' in body
 
-    @patch("dotloop.document.open", new_callable=mock_open, read_data=b"PDF content")
-    @patch("os.path.exists")
     @responses.activate
-    def test_upload_document_from_file_custom_filename(
-        self, mock_exists: MagicMock, mock_file: MagicMock
-    ) -> None:
+    def test_upload_document_from_file_custom_filename(self, tmp_path: Path) -> None:
         """Test upload from file with custom filename."""
-        mock_exists.return_value = True
+        pdf_file = tmp_path / "test.pdf"
+        pdf_file.write_bytes(b"PDF content")
 
         responses.add(
             responses.POST,
@@ -325,12 +321,17 @@ class TestDocumentClientMethods:
         result = self.client.upload_document_from_file(
             profile_id=123,
             loop_id=456,
-            file_path="/path/to/test.pdf",
+            file_path=str(pdf_file),
             filename="custom_name.pdf",
             description="Custom description",
         )
 
         assert result["data"]["name"] == "custom_name.pdf"
+        body = responses.calls[0].request.body
+        assert isinstance(body, bytes)
+        assert b"PDF content" in body
+        assert b'filename="custom_name.pdf"' in body
+        assert b"Custom description" in body
 
     @responses.activate
     def test_download_document_no_url(self) -> None:

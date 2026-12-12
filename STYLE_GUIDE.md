@@ -29,7 +29,7 @@ This document outlines the coding standards and conventions for the Dotloop Pyth
 ## Code Formatting
 
 ### Tools Configuration
-- **Black**: Line length 88 characters, target Python 3.8+
+- **Black**: Line length 88 characters, target Python 3.10+
 - **isort**: Black-compatible profile, multi-line output 3
 - **flake8**: Standard configuration
 - **mypy**: Strict type checking enabled

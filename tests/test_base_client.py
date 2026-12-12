@@ -1,10 +1,17 @@
 """Tests for the BaseClient."""
 
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import Dict
 from unittest.mock import MagicMock, patch
 
 import pytest
 import responses
 
+import dotloop
 from dotloop.base_client import BaseClient
 from dotloop.exceptions import (
     AuthenticationError,
@@ -40,6 +47,121 @@ class TestBaseClientInit:
         """Test initialization with custom timeout."""
         client = BaseClient(api_key="test_key", timeout=60)
         assert client._timeout == 60
+
+    def test_init_reads_api_key_from_env_without_dotenv(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Test initialization reads DOTLOOP_API_KEY from os.environ."""
+        monkeypatch.setenv("DOTLOOP_API_KEY", "env_test_key")
+
+        client_from_env = BaseClient()
+        assert client_from_env._api_key == "env_test_key"
+
+        client_explicit = BaseClient(api_key="explicit_key")
+        assert client_explicit._api_key == "explicit_key"
+
+
+class TestDotloopImportEnvIsolation:
+    """Test importing dotloop does not load .env files or call load_dotenv()."""
+
+    def _build_subprocess_env(self) -> Dict[str, str]:
+        env = os.environ.copy()
+        env.pop("DOTLOOP_TEST_SENTINEL", None)
+        env.pop("DOTLOOP_API_KEY", None)
+        package_parent = str(Path(dotloop.__file__).resolve().parent.parent)
+        existing_pythonpath = env.get("PYTHONPATH")
+        env["PYTHONPATH"] = (
+            f"{package_parent}{os.pathsep}{existing_pythonpath}"
+            if existing_pythonpath
+            else package_parent
+        )
+        return env
+
+    def test_import_does_not_load_dotenv_into_os_environ(self, tmp_path: Path) -> None:
+        """Importing dotloop in a cwd with .env must not mutate os.environ."""
+        (tmp_path / ".env").write_text(
+            "DOTLOOP_TEST_SENTINEL=loaded_from_dotenv\n"
+            "DOTLOOP_API_KEY=dotenv_api_key\n",
+            encoding="utf-8",
+        )
+        script = (
+            "import json, os, sys\n"
+            "import dotloop\n"
+            "from dotloop.base_client import BaseClient\n"
+            "from dotloop.exceptions import AuthenticationError\n"
+            "auth_failed = False\n"
+            "try:\n"
+            "    BaseClient()\n"
+            "except AuthenticationError:\n"
+            "    auth_failed = True\n"
+            "print(json.dumps({\n"
+            "    'sentinel': os.environ.get('DOTLOOP_TEST_SENTINEL'),\n"
+            "    'api_key': os.environ.get('DOTLOOP_API_KEY'),\n"
+            "    'dotenv_imported': 'dotenv' in sys.modules,\n"
+            "    'auth_failed': auth_failed,\n"
+            "    'dotloop_file': dotloop.__file__,\n"
+            "    'version': dotloop.__version__,\n"
+            "}))\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=tmp_path,
+            env=self._build_subprocess_env(),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        payload = json.loads(result.stdout)
+        assert payload["sentinel"] is None
+        assert payload["api_key"] is None
+        assert payload["dotenv_imported"] is False
+        assert payload["auth_failed"] is True
+        assert Path(payload["dotloop_file"]).resolve() == (
+            Path(dotloop.__file__).resolve()
+        )
+        assert payload["version"] == "2.0.0"
+
+    def test_import_does_not_call_load_dotenv_when_dotenv_available(
+        self, tmp_path: Path
+    ) -> None:
+        """Importing dotloop must not import dotenv or invoke load_dotenv()."""
+        (tmp_path / ".env").write_text(
+            "DOTLOOP_TEST_SENTINEL=loaded_from_dotenv\n",
+            encoding="utf-8",
+        )
+        marker_file = tmp_path / "load_dotenv_called.txt"
+        (tmp_path / "dotenv.py").write_text(
+            "from pathlib import Path\n"
+            "def load_dotenv(*args, **kwargs):\n"
+            f"    Path({str(marker_file)!r}).write_text('called', encoding='utf-8')\n"
+            "    raise AssertionError('load_dotenv must not be called on import')\n",
+            encoding="utf-8",
+        )
+        script = (
+            "import json, os, sys\n"
+            "import dotloop\n"
+            "import dotloop.base_client\n"
+            "print(json.dumps({\n"
+            "    'sentinel': os.environ.get('DOTLOOP_TEST_SENTINEL'),\n"
+            "    'dotenv_imported': 'dotenv' in sys.modules,\n"
+            "    'dotloop_file': dotloop.__file__,\n"
+            "}))\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=tmp_path,
+            env=self._build_subprocess_env(),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        payload = json.loads(result.stdout)
+        assert payload["sentinel"] is None
+        assert payload["dotenv_imported"] is False
+        assert Path(payload["dotloop_file"]).resolve() == (
+            Path(dotloop.__file__).resolve()
+        )
+        assert not marker_file.exists()
 
 
 class TestBaseClientErrorHandling:

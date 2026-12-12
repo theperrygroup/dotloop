@@ -1,6 +1,6 @@
 """Dotloop API Python wrapper."""
 
-__version__ = "1.3.2"
+__version__ = "2.0.0"
 __author__ = "The Perry Group"
 __email__ = "dev@theperry.group"
 __description__ = (

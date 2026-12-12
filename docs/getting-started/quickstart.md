@@ -4,7 +4,7 @@ This guide will get you up and running with the Dotloop Python API wrapper in ju
 
 ## Prerequisites
 
-- Python 3.8 or higher
+- Python 3.10 or higher
 - Dotloop API access token
 - Basic familiarity with Python
 
